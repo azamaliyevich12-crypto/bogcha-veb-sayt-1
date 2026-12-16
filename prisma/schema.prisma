@@ -88,14 +88,34 @@ enum AdminRole {
 
 /// Admin panelga kirish kodlari (kodning o'zi emas, faqat xeshi saqlanadi)
 model AdminAccessCode {
-  id         String    @id @default(cuid())
-  codeHash   String    @unique
+  id         String          @id @default(cuid())
+  codeHash   String          @unique
   /// Kimga berilgani, masalan "Direktor" yoki "Menejer Dilnoza"
   label      String
-  role       AdminRole @default(MANAGER)
-  isActive   Boolean   @default(true)
+  role       AdminRole       @default(MANAGER)
+  isActive   Boolean         @default(true)
   lastUsedAt DateTime?
-  createdAt  DateTime  @default(now())
+  createdAt  DateTime        @default(now())
+  activities AdminActivity[]
+}
+
+/// Admin panel jurnali: kim qaysi arizaga qo'ng'iroq qildi, kim qaysi ma'lumotni o'zgartirdi
+model AdminActivity {
+  id         String           @id @default(cuid())
+  adminId    String?
+  admin      AdminAccessCode? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  /// Kod o'chirilsa ham tarixda kim ekanligi qolishi uchun
+  adminLabel String
+  /// Masalan: login, lead.update, group.create, settings.update
+  action     String
+  /// lead, group, schedule, menu, knowledge, settings
+  entity     String?
+  entityId   String?
+  details    Json?
+  createdAt  DateTime         @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
 }
 
 /// Yosh guruhlari, ta'lim dasturlari va narxlar
@@ -255,6 +275,14 @@ model SiteSettings {
   workingHoursUz String
   workingHoursRu String
   workingHoursEn String
+  /// Mo'ljal: "Mega Planet yonida" kabi (ixtiyoriy)
+  landmarkUz     String?
+  landmarkRu     String?
+  landmarkEn     String?
+  /// Bog'cha haqida qisqa tavsif (sayt va AI uchun)
+  aboutUz        String?
+  aboutRu        String?
+  aboutEn        String?
   telegramUrl    String?
   instagramUrl   String?
   /// AI uchun qo'shimcha ma'lumot: chegirmalar, qoidalar va h.k.

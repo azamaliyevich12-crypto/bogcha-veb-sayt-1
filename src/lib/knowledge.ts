@@ -34,6 +34,12 @@ export const OFF_TOPIC_REPLY: Record<Lang, string> = {
 };
 const dayNames = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
+/** Ixtiyoriy uch tilli maydon: bo'sh bo'lsa, promptga umuman qo'shilmaydi */
+function trilingual(label: string, ...values: (string | null | undefined)[]) {
+  const filled = values.filter((v): v is string => Boolean(v?.trim()));
+  return filled.length ? `\n${label}: ${filled.join(" | ")}` : "";
+}
+
 export function buildSystemPrompt(k: Knowledge, siteLang: Lang): string {
   const s = k.settings;
   const groups = k.groups
@@ -90,11 +96,11 @@ ENROLLMENT AND TOURS (lead capture)
 
 KINDERGARTEN DATA
 Name: ${s.name}
-Address: ${s.addressUz} | ${s.addressRu} | ${s.addressEn}
+Address: ${s.addressUz} | ${s.addressRu} | ${s.addressEn}${trilingual("Landmark", s.landmarkUz, s.landmarkRu, s.landmarkEn)}${trilingual("About", s.aboutUz, s.aboutRu, s.aboutEn)}
 Phone: ${s.phonePrimary}${s.phoneSecondary ? `, ${s.phoneSecondary}` : ""}${s.email ? `\nEmail: ${s.email}` : ""}
 Working hours: ${s.workingHoursEn}
 Telegram: ${s.telegramUrl ?? "-"} | Instagram: ${s.instagramUrl ?? "-"}
-Additional info: ${s.extraInfoEn ?? "-"}
+Additional info: ${[s.extraInfoUz, s.extraInfoRu, s.extraInfoEn].filter(Boolean).join(" | ") || "-"}
 
 Age groups and monthly fees (UZS):
 ${groups}
@@ -193,24 +199,30 @@ export function fallbackAnswer(k: Knowledge, question: string, siteLang: Lang): 
   if (GREETING.test(n) && n.split(" ").length <= 4) return { lang, text: phrases.greeting[lang] };
 
   const q = new Set(stems(question));
-  let best: { score: number; entry?: Knowledge["kb"][number] } = { score: 0 };
+  let best: { score: number; full: boolean; entry?: Knowledge["kb"][number] } = { score: 0, full: false };
   for (const entry of k.kb) {
     const qStems = new Set([...stems(entry.questionUz), ...stems(entry.questionRu), ...stems(entry.questionEn)]);
     const aStems = new Set([...stems(entry.answerUz), ...stems(entry.answerRu), ...stems(entry.answerEn)]);
     let score = 0;
+    let inQuestion = 0;
     for (const s of q) {
-      if (qStems.has(s)) score += 2;
-      else if (aStems.has(s)) score += 0.5;
+      if (qStems.has(s)) {
+        score += 2;
+        inQuestion++;
+      } else if (aStems.has(s)) score += 0.5;
     }
-    if (score > best.score) best = { score, entry };
+    if (score > best.score) best = { score, full: q.size > 0 && inQuestion === q.size, entry };
   }
+  // Kuchli moslik: kamida 2 ta so'z mos keldi yoki qisqa savolning barcha so'zlari bazadagi savolda bor
+  // ("Есть ли бассейн?" → "Есть ли в садике бассейн?")
+  const strong = best.score >= 4 || best.full;
 
   // "Qabul uçun hujjatlar" kabi savollarga bazadagi aniq javob; umumiy "yozilmoqçiman" — ariza tugmasi
-  if (ENROLL.test(n) && best.score < 4) return { lang, text: phrases.enroll[lang].replace("{phone}", phone) };
+  if (ENROLL.test(n) && !strong) return { lang, text: phrases.enroll[lang].replace("{phone}", phone) };
 
   // Bog'chaga oid so'z bo'lmasa va bazadagi savolga kuchli moslik yo'q bo'lsa — qat'iy rad javobi (PRD 4.2)
   const onTopic = TOPIC.test(n);
-  if (!onTopic && best.score < 4) return { lang, text: OFF_TOPIC_REPLY[lang] };
+  if (!onTopic && !strong) return { lang, text: OFF_TOPIC_REPLY[lang] };
   // Bog'chaga oid, lekin javobi bazada yo'q — administrator raqami
   if (!best.entry || best.score < 2) return { lang, text: phrases.unknown[lang].replace("{phone}", phone) };
   const answer = { UZ: best.entry.answerUz, RU: best.entry.answerRu, EN: best.entry.answerEn }[lang];

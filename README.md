@@ -1,7 +1,7 @@
 # SmartKids — bolalar bog‘chasi veb-sayti va AI maslahatchi
 
 3 tilli (O‘zbek, Rus, Ingliz) zamonaviy bog‘cha sayti: onlayn ariza, ekskursiyaga yozilish va bog‘cha ma’lumotlari asosida javob beradigan AI maslahatchi.
-Talablar: [PRD v1.3](./bolalar-bog-chasi-veb-sayti-va-ai-maslahatchi-prd.md) (1-bosqich: veb-sayt + Gemini AI).
+Talablar: [PRD v1.3](./bolalar-bog-chasi-veb-sayti-va-ai-maslahatchi-prd.md) (1-bosqich: veb-sayt + Gemini AI) va [Admin panel PRD v1.2](./bolalar-bog-chasi-admin-paneli-prd.md) (2-bosqich).
 
 ## Imkoniyatlar
 
@@ -13,6 +13,7 @@ Talablar: [PRD v1.3](./bolalar-bog-chasi-veb-sayti-va-ai-maslahatchi-prd.md) (1-
 - **SEO** — `sitemap.xml` (hreflang bilan), `robots.txt`, har bir til uchun canonical va alternate havolalar, ijtimoiy tarmoqlar uchun tilga mos OG rasm (`/uz/opengraph-image`), schema.org `ChildCare` va `FAQPage` JSON-LD, manifest va ikonkalar.
 - **Xato sahifalari** — 3 tilli 404 va xato sahifalari.
 - **Kirish qulayligi va xavfsizlik** — axe (WCAG 2.1 AA) bo‘yicha tekshirilgan ranglar va ARIA, “Asosiy kontentga o‘tish” havolasi, xavfsizlik HTTP sarlavhalari.
+- **Admin panel (`/admin`)** — menejerlar uchun 3 tilli boshqaruv paneli (pastda batafsil).
 - **Keyingi bosqichlarga tayyor** — Telegram'ga bildirishnoma va webhook, ochiq `GET /api/public/info` API, suhbatlar tarixi bazada saqlanadi.
 
 ## Texnologiyalar
@@ -28,7 +29,8 @@ npm install
 cp .env.example .env        # DATABASE_URL va (ixtiyoriy) GEMINI_API_KEY ni to'ldiring
 npm run db:migrate          # jadvallarni yaratadi
 npm run db:seed             # 3 tildagi namunaviy ma'lumotlar
-npm run dev                 # http://localhost:3000
+npm run admin:code -- create "Direktor" --role SUPER_ADMIN   # admin panelga kirish kodi
+npm run dev                 # http://localhost:3000, admin: http://localhost:3000/admin
 ```
 
 Testlar: `npm test` (Vitest: unit, API va komponent testlari). Barcha tekshiruvlar birga: `npm run check` (lint + TypeScript + testlar).
@@ -45,6 +47,28 @@ Production: `npm run build && npm start`. Serverda migratsiyalar uchun `npm run 
 | `GEMINI_MODEL` | Standart qiymat: `gemini-2.5-flash` |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ADMIN_CHAT_ID` | Yangi ariza tushganda adminga Telegram xabari (ixtiyoriy) |
 | `LEAD_WEBHOOK_URL` | Yangi ariza JSON ko‘rinishida yuboriladigan manzil (ixtiyoriy) |
+| `ADMIN_SECRET` | Admin panel sessiyasi (JWT) va kirish kodlari xeshi uchun maxfiy kalit, kamida 32 belgi (majburiy). Yaratish: `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`. O‘zgartirilsa, barcha sessiyalar va kodlar bekor bo‘ladi |
+
+## Admin panel
+
+`/admin` — bog‘cha menejerlari uchun. Interfeys tili (O‘zbek | Rus | Ingliz) URL’da emas, cookie’da saqlanadi. O‘zbekcha interfeys yangi alifboda.
+
+- **Kirish** — har bir xodimning o‘z kirish kodi (kamida 6 ta lotin harfi/raqam). Bazada kodning o‘zi emas, `ADMIN_SECRET` bilan HMAC-SHA256 xeshi saqlanadi. 5 marta noto‘g‘ri kiritilsa, 1 daqiqa kutiladi. Sessiya 365 kun saqlanadi (HTTP-only cookie + JWT) va faqat “Çiqiş” tugmasi bilan tugaydi. Kod o‘chirilsa, uning sessiyalari ham darhol bekor bo‘ladi.
+- **Boshqaruv paneli** — yangi arizalar, bugungi arizalar, ekskursiyalar, jami bo‘sh o‘rinlar; qayta qo‘ng‘iroq vaqti kelgan arizalar haqida ogohlantirish; so‘nggi 5 ta yangi ariza.
+- **Arizalar va qo‘ng‘iroqlar** — mobilga mos kartalar: katta `tel:` qo‘ng‘iroq tugmasi, raqamdan nusxa olish, ota-ona bilan qaysi tilda gaplashish kerakligi. Holatlar: Yangi, Bog‘lanildi, Javob bermadi, Ekskursiya belgilandi, Qabul qilindi, Rad etildi. Qo‘ng‘iroq izohi, keyingi qo‘ng‘iroq vaqti, o‘zgarishlar tarixi (kim, qachon, nima). “Qabul qilindi” bo‘lganda guruhdagi bo‘sh o‘rinni 1 taga kamaytirish mumkin. Qidiruv (ism, telefon, manzil, ariza raqami; eski va yangi yozuvda), holat/til/manba filtrlari, Excel’da ochiladigan CSV eksport.
+- **Bog‘cha ma’lumotlari** — umumiy ma’lumotlar (manzil, mo‘ljal, xarita, ish vaqti, telefonlar, AI uchun qo‘shimcha ma’lumot), guruhlar va narxlar, kun tartibi va haftalik menyu, AI bilimlari (savol-javoblar, FAQ’da ko‘rsatish), AI suhbatlari (ota-onalar savolini bir bosishda bilimlar bazasiga qo‘shish). Saqlangach o‘zgarish **darhol** saytda va AI javoblarida ko‘rinadi (`revalidateTag`). O‘zbekcha maydonlar avtomatik yangi alifboga o‘tkaziladi.
+- **Jurnal** — kirish/chiqish va har bir o‘zgarish `AdminActivity` jadvaliga yoziladi.
+
+Kirish kodlarini boshqarish (Boshliq paneli 3-bosqichda bo‘ladi):
+
+```bash
+npm run admin:code -- create "Menejer Dilnoza"                 # tasodifiy kod (MANAGER)
+npm run admin:code -- create "Direktor" --role SUPER_ADMIN
+npm run admin:code -- list                                      # kodlar ro'yxati (kodning o'zi ko'rinmaydi)
+npm run admin:code -- disable <id>                              # kodni o'chirish
+```
+
+Yaratilgan kod faqat bir marta ko‘rsatiladi — uni egasiga bering.
 
 ## API
 
@@ -53,6 +77,12 @@ Production: `npm run build && npm start`. Serverda migratsiyalar uchun `npm run 
 | `POST /api/leads` | Veb-formadan yangi ariza. Javob: `{ "ticketNumber": "SK-1001" }` |
 | `POST /api/chat` | AI maslahatchi. Javob matn oqimi (streaming) ko‘rinishida, sessiya ID `X-Chat-Session-Id` sarlavhasida qaytadi |
 | `GET /api/public/info?lang=uz\|ru\|en` | Bog‘cha haqidagi barcha faol ma’lumotlar tanlangan tilda |
+| `POST /api/admin/auth/login`, `POST /api/admin/auth/logout` | Admin kirish (`{ "code": "..." }`) va chiqish |
+| `GET /api/admin/leads`, `PATCH /api/admin/leads/[id]`, `GET /api/admin/leads/export` | Arizalar ro‘yxati (filtrlar: `q`, `status`, `lang`, `source`, `due`, `page`), qo‘ng‘iroq natijasi, CSV eksport |
+| `/api/admin/groups`, `/schedule`, `/menu`, `/knowledge` | `GET`, `POST`; `/[id]` uchun `PATCH`, `DELETE` |
+| `GET`, `PUT /api/admin/settings` | Bog‘chaning umumiy ma’lumotlari |
+
+Barcha `/api/admin/*` so‘rovlari sessiya talab qiladi (aks holda `401`).
 
 ## Loyiha tuzilmasi
 
@@ -61,25 +91,27 @@ prisma/
   schema.prisma        Lead, AgeGroup, DailySchedule, WeeklyMenu, KnowledgeBase,
                        ChatSession/ChatMessage, SiteSettings, Testimonial, GalleryItem
   seed.ts              3 tildagi namunaviy ma'lumotlar (20 ta savol-javob)
-                       AdminAccessCode — admin panelga kirish kodlari (2-bosqich uchun)
+                       AdminAccessCode — kirish kodlari (xesh), AdminActivity — admin jurnali
 src/
-  app/[locale]/        sahifa va layout
-  app/api/             leads, chat, public/info
-  components/          bo'limlar, ariza modali, chat vidjeti
+  app/[locale]/        sayt sahifasi va layout
+  app/admin/           admin panel (alohida root layout)
+  app/api/             leads, chat, public/info, admin/*
+  components/          bo'limlar, ariza modali, chat vidjeti; admin/ — panel komponentlari
   i18n/                til marshrutlari (next-intl)
-  lib/                 ma'lumotlar qatlami, validatsiya, AI bilimlar bazasi
-  messages/            uz.json, ru.json, en.json
-  proxy.ts             tilga yo'naltirish
+  lib/                 ma'lumotlar qatlami, validatsiya, AI bilimlar bazasi; admin/ — sessiya, kodlar, CRUD
+  messages/            uz.json, ru.json, en.json; admin/ — panel tarjimalari
+  proxy.ts             tilga yo'naltirish (/admin bundan mustasno)
+scripts/admin-code.ts  kirish kodlarini yaratish/o'chirish
 tests/                 Vitest: unit/, api/, components/
 ```
 
-Bog‘cha ma’lumotlari kodga yozilmagan, ular bazadan o‘qiladi. Sahifa ma’lumotlari bir necha daqiqa keshlanadi (`site-data` tegi). Kelajakdagi admin panel o‘zgartirish kiritgach, `revalidateTag("site-data")` chaqirsa kifoya.
+Bog‘cha ma’lumotlari kodga yozilmagan, ular bazadan o‘qiladi. Sahifa ma’lumotlari bir necha daqiqa keshlanadi (`site-data` tegi). Admin panel o‘zgartirish saqlagach, shu teg darhol yangilanadi.
 
 ## Ishga tushirishdan oldin
 
 Seed'dagi quyidagi ma’lumotlar **namuna**, ularni bog‘changizning haqiqiy ma’lumotlari bilan almashtiring:
 
-- `.env` dagi `NEXT_PUBLIC_SITE_URL` ni haqiqiy domen bilan almashtiring;
+- `.env` dagi `NEXT_PUBLIC_SITE_URL` ni haqiqiy domen bilan almashtiring, `ADMIN_SECRET` ga yangi tasodifiy kalit yozing;
 - telefon raqamlari, email, manzil, xarita koordinatalari, Telegram/Instagram havolalari (`SiteSettings`);
 - narxlar, bo‘sh o‘rinlar, chegirmalar va savol-javoblar;
 - ota-onalar fikrlari — faqat haqiqiy ota-onalarning roziligi bilan olingan fikrlarni joylang;

@@ -31,6 +31,7 @@ export function Footer({ settings }: { settings: SiteData["settings"] }) {
               <span>
                 <span className="block text-sm text-white/50">{t("address")}</span>
                 {settings.address}
+                {settings.landmark && <span className="block text-sm text-white/60">{settings.landmark}</span>}
               </span>
             </li>
             <li className="flex gap-3">

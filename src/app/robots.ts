@@ -3,7 +3,8 @@ import { absoluteUrl } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: "/api/" },
+    // Admin panel qidiruv tizimlariga ko'rinmasligi kerak (sahifalarda noindex ham bor)
+    rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/admin"] },
     sitemap: absoluteUrl("/sitemap.xml"),
   };
 }
