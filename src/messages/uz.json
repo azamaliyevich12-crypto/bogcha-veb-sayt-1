@@ -1,0 +1,218 @@
+{
+  "meta": {
+    "title": "SmartKids — zamonaviy bolalar bog‘chasi | Toshkent",
+    "description": "1.5–7 yoshli bolalar uchun xavfsiz, quvnoq va zamonaviy bog‘cha: ingliz tili, IT asoslari, 5 mahal halol ovqat va 24/7 video kuzatuv. Bepul ekskursiyaga yoziling."
+  },
+  "common": {
+    "currency": "so‘m",
+    "years": "yosh",
+    "perMonth": "oyiga",
+    "optional": "ixtiyoriy",
+    "logoAlt": "SmartKids bog‘chasi"
+  },
+  "nav": {
+    "about": "Biz haqimizda",
+    "programs": "Dasturlar",
+    "schedule": "Kun tartibi va Menyu",
+    "pricing": "Narxlar",
+    "gallery": "Galereya",
+    "contact": "Aloqa",
+    "enroll": "Ro‘yxatdan o‘tish",
+    "openMenu": "Menyuni ochish",
+    "closeMenu": "Menyuni yopish",
+    "language": "Til"
+  },
+  "hero": {
+    "badge": "Qabul ochiq: 2026–2027 o‘quv yili",
+    "titleStart": "Farzandingizning",
+    "titleHighlight": "baxtli kelajagi",
+    "titleEnd": "shu yerdan boshlanadi",
+    "subtitle": "1.5 yoshdan 7 yoshgacha bo‘lgan bolalar uchun xavfsiz, iliq va zamonaviy muhit: o‘yin orqali ta’lim, ingliz tili, IT asoslari va mehribon pedagoglar.",
+    "ctaTour": "Bepul ekskursiyaga yozilish",
+    "ctaAi": "AI Maslahatchidan so‘rash",
+    "trustCctv": "24/7 Video kuzatuv",
+    "trustFood": "5 mahal halol ovqat",
+    "trustEnglish": "Ingliz tili va IT asoslari",
+    "statGroup": "bola guruhda",
+    "statTeachers": "tarbiyachi har guruhda",
+    "statAge": "yoshdagi bolalar"
+  },
+  "features": {
+    "eyebrow": "Nega aynan biz?",
+    "title": "Ota-onalar bizni tanlashining sabablari",
+    "subtitle": "Farzandingiz xavfsiz, to‘q va baxtli bo‘lishi uchun har bir tafsilotni o‘ylab chiqdik.",
+    "safety": {
+      "title": "Xavfsizlik va nazorat",
+      "text": "FaceID orqali kirish, 24/7 video kuzatuv va ota-onalar uchun onlayn kameralar."
+    },
+    "food": {
+      "title": "Ekologik toza ovqat",
+      "text": "O‘z oshxonamizda har kuni tayyorlanadigan 5 mahal halol taom, dietolog menyusi."
+    },
+    "teachers": {
+      "title": "Malakali pedagoglar",
+      "text": "Oliy ma’lumotli tarbiyachilar, bolalar psixologi, logoped va hamshira."
+    },
+    "small": {
+      "title": "Kichik guruhlar",
+      "text": "Guruhda 10–15 nafar bola: har biriga alohida e’tibor va mehr."
+    },
+    "english": {
+      "title": "Ingliz tili va IT",
+      "text": "3 yoshdan ingliz tili, robototexnika va mantiqiy o‘yinlar orqali IT asoslari."
+    },
+    "care": {
+      "title": "Yumshoq moslashuv",
+      "text": "Psixolog bilan 2 haftalik moslashuv dasturi — bog‘chaga ko‘z yoshlarisiz."
+    }
+  },
+  "programs": {
+    "eyebrow": "Dasturlar va yosh guruhlari",
+    "title": "Farzandingiz yoshini tanlang",
+    "subtitle": "Har bir guruh dasturi bolaning yoshi va rivojlanish bosqichiga moslab tuzilgan.",
+    "ageLabel": "{range} yosh",
+    "capacity": "Guruh sig‘imi",
+    "capacityValue": "{count} nafar bola",
+    "spots": "Bo‘sh o‘rinlar",
+    "spotsValue": "{count} ta",
+    "activities": "Mashg‘ulotlar",
+    "fee": "Oylik to‘lov",
+    "apply": "Shu guruhga ariza topshirish",
+    "full": "Navbatga yozilish"
+  },
+  "schedule": {
+    "eyebrow": "Kun tartibi va Menyu",
+    "title": "Bog‘chadagi bir kun",
+    "subtitle": "Ota-onalar eng ko‘p qiziqadigan savol — farzandim kun davomida nima qiladi va nima yeydi?",
+    "tabDaily": "Kun tartibi",
+    "tabMenu": "Haftalik menyu",
+    "days": {
+      "1": "Dushanba",
+      "2": "Seshanba",
+      "3": "Chorshanba",
+      "4": "Payshanba",
+      "5": "Juma",
+      "6": "Shanba"
+    },
+    "meals": {
+      "breakfast": "Nonushta",
+      "snack": "Meva vaqti",
+      "lunch": "Tushlik",
+      "afternoon": "Peshinlik",
+      "dinner": "Kechki ovqat"
+    },
+    "menuNote": "Menyuni dietolog tuzadi. Allergiyasi bor bolalar uchun alohida taom tayyorlanadi."
+  },
+  "pricing": {
+    "eyebrow": "Narxlar",
+    "title": "Shaffof narxlar, yashirin to‘lovlarsiz",
+    "subtitle": "Narxga 5 mahal ovqat, barcha mashg‘ulotlar, to‘garaklar, psixolog va hamshira xizmati kiradi.",
+    "spotsLeft": "{count, plural, =0 {Bo‘sh o‘rin yo‘q} other {# ta bo‘sh o‘rin}}",
+    "apply": "Ariza topshirish",
+    "popular": "Ko‘p tanlanadi",
+    "discountsTitle": "Chegirmalar",
+    "discounts": [
+      "Ikkinchi farzand uchun — 10%",
+      "6 oy oldindan to‘lovda — 5%",
+      "12 oy oldindan to‘lovda — 1 oy bepul"
+    ]
+  },
+  "gallery": {
+    "eyebrow": "Fotogalereya va virtual tur",
+    "title": "Bog‘chamiz bilan tanishing",
+    "subtitle": "O‘yin xonalari, yotoqxona, oshxona va hovli. Rasmni kattalashtirish uchun ustiga bosing.",
+    "open": "Kattalashtirish: {title}",
+    "close": "Yopish",
+    "prev": "Oldingi rasm",
+    "next": "Keyingi rasm",
+    "counter": "{current} / {total}"
+  },
+  "testimonials": {
+    "eyebrow": "Ota-onalar fikrlari",
+    "title": "Bizga ishonch bildirgan oilalar",
+    "prev": "Oldingi fikr",
+    "next": "Keyingi fikr",
+    "goTo": "{index}-fikrga o‘tish"
+  },
+  "faq": {
+    "eyebrow": "Savol-javoblar",
+    "title": "Ko‘p beriladigan savollar",
+    "subtitle": "Javob topa olmadingizmi? AI maslahatchimiz 24/7 yordamga tayyor.",
+    "askAi": "AI Maslahatchidan so‘rash"
+  },
+  "cta": {
+    "title": "Bog‘chamizni o‘z ko‘zingiz bilan ko‘ring",
+    "text": "Bepul ekskursiyaga yoziling: xonalarni ko‘rsatamiz, tarbiyachilar bilan tanishtiramiz va barcha savollaringizga javob beramiz.",
+    "button": "Bepul ekskursiyaga yozilish"
+  },
+  "footer": {
+    "tagline": "1.5–7 yoshli bolalar uchun xavfsiz, quvnoq va zamonaviy bog‘cha.",
+    "contacts": "Aloqa",
+    "address": "Manzil",
+    "hours": "Ish vaqti",
+    "phone": "Telefon",
+    "email": "Email",
+    "follow": "Ijtimoiy tarmoqlar",
+    "nav": "Bo‘limlar",
+    "mapTitle": "Bog‘cha joylashuvi xaritada",
+    "openMap": "Xaritada ochish",
+    "rights": "Barcha huquqlar himoyalangan."
+  },
+  "form": {
+    "title": "Onlayn ariza",
+    "subtitle": "Ma’lumotlarni qoldiring — administratorimiz tez orada siz bilan bog‘lanadi.",
+    "typeLabel": "Ariza turi",
+    "typeEnrollment": "Bog‘chaga qabul",
+    "typeTour": "Ekskursiyaga yozilish",
+    "parentName": "Ota-onaning F.I.Sh",
+    "parentNamePlaceholder": "Masalan: Karimova Dilnoza",
+    "phone": "Telefon raqami",
+    "telegram": "Telegram username",
+    "telegramPlaceholder": "@username",
+    "childName": "Farzandingiz ismi",
+    "childNamePlaceholder": "Masalan: Amir",
+    "childBirthDate": "Tug‘ilgan sanasi",
+    "group": "Guruh",
+    "groupPlaceholder": "Guruhni tanlang",
+    "groupSuggested": "Yoshiga mos guruh avtomatik tanlandi",
+    "groupNone": "Bu yoshdagi bolalar uchun guruhimiz yo‘q (1.5–7 yosh)",
+    "notes": "Qo‘shimcha izoh",
+    "notesPlaceholder": "Allergiya, maxsus talablar yoki qulay vaqt",
+    "submit": "Arizani yuborish",
+    "submitting": "Yuborilmoqda...",
+    "successTitle": "Arizangiz qabul qilindi!",
+    "successText": "Rahmat! Administratorimiz ish vaqtida tez orada siz bilan bog‘lanadi.",
+    "ticket": "Ariza raqami",
+    "done": "Yopish",
+    "close": "Oynani yopish",
+    "errors": {
+      "required": "Bu maydonni to‘ldiring",
+      "nameShort": "Kamida 3 ta harf kiriting",
+      "childNameShort": "Kamida 2 ta harf kiriting",
+      "phone": "Raqamni +998 XX XXX XX XX ko‘rinishida kiriting",
+      "telegram": "Username 5–32 ta lotin harfi, raqam yoki _ belgisidan iborat bo‘ladi",
+      "birthDate": "Bola yoshi 1 yoshdan 8 yoshgacha bo‘lishi kerak",
+      "tooLong": "Matn juda uzun",
+      "generic": "Xatolik yuz berdi. Iltimos, qayta urinib ko‘ring yoki bizga qo‘ng‘iroq qiling.",
+      "rateLimit": "Juda ko‘p urinish. Birozdan so‘ng qayta urinib ko‘ring."
+    }
+  },
+  "chat": {
+    "title": "SmartKids AI",
+    "status": "Onlayn · 24/7",
+    "open": "AI maslahatchi bilan suhbatni ochish",
+    "close": "Suhbatni yopish",
+    "greeting": "Assalomu alaykum! 👋 Men SmartKids bog‘chasining AI maslahatchisiman. Narxlar, bo‘sh o‘rinlar, menyu yoki qabul haqida so‘rang — bir zumda javob beraman. Shu yerning o‘zida farzandingizni ro‘yxatga ham yozib qo‘yishim mumkin.",
+    "placeholder": "Savolingizni yozing...",
+    "send": "Yuborish",
+    "quick": [
+      "Oylik to‘lov qancha?",
+      "Qabul uchun qanday hujjatlar kerak?",
+      "Kunlik menyuda nimalar bor?",
+      "Bo‘sh o‘rinlar bormi?"
+    ],
+    "error": "Kechirasiz, javob olishda xatolik yuz berdi. Qayta urinib ko‘ring.",
+    "disclaimer": "AI javoblari bog‘cha ma’lumotlariga asoslanadi. Aniq ma’lumot uchun administratorga qo‘ng‘iroq qiling.",
+    "reset": "Yangi suhbat"
+  }
+}

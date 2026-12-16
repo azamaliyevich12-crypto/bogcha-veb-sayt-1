@@ -1,0 +1,236 @@
+// SmartKids — ma'lumotlar bazasi sxemasi.
+// Barcha kontent jadvallarida 3 til (Uz, Ru, En) uchun alohida maydonlar bor:
+// keyingi bosqichlardagi Admin Panel va Telegram Bot ham shu bazadan foydalanadi.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Lang {
+  UZ
+  RU
+  EN
+}
+
+enum LeadType {
+  ENROLLMENT
+  TOUR
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  SCHEDULED
+  ENROLLED
+  REJECTED
+}
+
+enum LeadSource {
+  WEBSITE_FORM
+  AI_CHAT
+  TELEGRAM_BOT
+}
+
+enum ChatRole {
+  USER
+  ASSISTANT
+}
+
+/// Arizalar / ro'yxatdan o'tganlar
+model Lead {
+  id               String     @id @default(cuid())
+  /// Ketma-ket raqam: ticketNumber shundan hosil qilinadi (SK-1001, SK-1002 ...)
+  seq              Int        @unique @default(autoincrement())
+  ticketNumber     String?    @unique
+  type             LeadType
+  parentName       String
+  phone            String
+  telegramUsername String?
+  childName        String
+  childBirthDate   DateTime?  @db.Date
+  /// Bolaning yoshi (yil), masalan 1.5 yoki 4
+  childAge         Float?
+  groupId          String?
+  group            AgeGroup?  @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  preferredLang    Lang
+  notes            String?
+  status           LeadStatus @default(NEW)
+  source           LeadSource
+  chatSessions     ChatSession[]
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+/// Yosh guruhlari, ta'lim dasturlari va narxlar
+model AgeGroup {
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  sortOrder      Int      @default(0)
+  nameUz         String
+  nameRu         String
+  nameEn         String
+  /// Ko'rsatish uchun, masalan "1.5 – 3"
+  ageRange       String
+  /// Avtomatik guruh tanlash uchun (oyda)
+  minAgeMonths   Int
+  maxAgeMonths   Int
+  descriptionUz  String
+  descriptionRu  String
+  descriptionEn  String
+  /// Oylik to'lov, so'mda
+  monthlyFee     Int
+  capacity       Int
+  availableSpots Int
+  /// Mashg'ulotlar ro'yxati: string[]
+  featuresUz     Json
+  featuresRu     Json
+  featuresEn     Json
+  isActive       Boolean  @default(true)
+  leads          Lead[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+/// Soatbay kun tartibi
+model DailySchedule {
+  id            String   @id @default(cuid())
+  time          String
+  sortOrder     Int      @default(0)
+  /// lucide ikonka nomi (masalan "sun", "utensils")
+  icon          String?
+  titleUz       String
+  titleRu       String
+  titleEn       String
+  descriptionUz String
+  descriptionRu String
+  descriptionEn String
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+/// Haftalik taomnoma: har bir kun va har bir ovqatlanish uchun bitta yozuv
+model WeeklyMenu {
+  id            String   @id @default(cuid())
+  /// 1 = Dushanba ... 6 = Shanba
+  dayOfWeek     Int
+  /// breakfast | snack | lunch | afternoon | dinner
+  mealType      String
+  sortOrder     Int      @default(0)
+  titleUz       String
+  titleRu       String
+  titleEn       String
+  descriptionUz String
+  descriptionRu String
+  descriptionEn String
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([dayOfWeek, mealType])
+}
+
+/// AI maslahatchi uchun bilimlar bazasi. showInFaq = true bo'lsa saytdagi FAQ bo'limida ham chiqadi.
+model KnowledgeBase {
+  id         String   @id @default(cuid())
+  category   String
+  questionUz String
+  answerUz   String
+  questionRu String
+  answerRu   String
+  questionEn String
+  answerEn   String
+  showInFaq  Boolean  @default(false)
+  sortOrder  Int      @default(0)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([isActive])
+}
+
+/// AI suhbatlar tarixi
+model ChatSession {
+  id        String        @id @default(cuid())
+  language  Lang
+  leadId    String?
+  lead      Lead?         @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  messages  ChatMessage[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+}
+
+model ChatMessage {
+  id        String      @id @default(cuid())
+  sessionId String
+  session   ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role      ChatRole
+  content   String
+  language  Lang?
+  createdAt DateTime    @default(now())
+
+  @@index([sessionId, createdAt])
+}
+
+/// Ota-onalar fikrlari
+model Testimonial {
+  id         String   @id @default(cuid())
+  authorName String
+  /// Masalan: "Amir (4 yosh)ning onasi"
+  roleUz     String
+  roleRu     String
+  roleEn     String
+  textUz     String
+  textRu     String
+  textEn     String
+  rating     Int      @default(5)
+  sortOrder  Int      @default(0)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+}
+
+/// Fotogalereya
+model GalleryItem {
+  id        String   @id @default(cuid())
+  imageUrl  String
+  /// playroom | bedroom | kitchen | yard | classroom | sport
+  category  String
+  titleUz   String
+  titleRu   String
+  titleEn   String
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+/// Umumiy sozlamalar (bitta yozuv, id = 1)
+model SiteSettings {
+  id               Int      @id @default(1)
+  name             String
+  phonePrimary     String
+  phoneSecondary   String?
+  email            String?
+  addressUz        String
+  addressRu        String
+  addressEn        String
+  latitude         Float
+  longitude        Float
+  workingHoursUz   String
+  workingHoursRu   String
+  workingHoursEn   String
+  telegramUrl      String?
+  instagramUrl     String?
+  /// AI uchun qo'shimcha ma'lumot: chegirmalar, qoidalar va h.k.
+  extraInfoUz      String?
+  extraInfoRu      String?
+  extraInfoEn      String?
+  updatedAt        DateTime @updatedAt
+}

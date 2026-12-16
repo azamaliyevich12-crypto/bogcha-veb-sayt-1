@@ -1,0 +1,43 @@
+import { notFound } from "next/navigation";
+import { hasLocale } from "next-intl";
+import { setRequestLocale } from "next-intl/server";
+import { routing } from "@/i18n/routing";
+import { getSiteData } from "@/lib/data";
+import { UiProvider } from "@/components/ui-provider";
+import { Navbar } from "@/components/navbar";
+import { Hero } from "@/components/sections/hero";
+import { Features } from "@/components/sections/features";
+import { Programs } from "@/components/sections/programs";
+import { ScheduleMenu } from "@/components/sections/schedule-menu";
+import { Pricing } from "@/components/sections/pricing";
+import { Gallery } from "@/components/sections/gallery";
+import { Testimonials } from "@/components/sections/testimonials";
+import { Faq } from "@/components/sections/faq";
+import { CtaBanner } from "@/components/sections/cta-banner";
+import { Footer } from "@/components/sections/footer";
+
+export default async function HomePage({ params }: PageProps<"/[locale]">) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  setRequestLocale(locale);
+
+  const data = await getSiteData(locale);
+
+  return (
+    <UiProvider groups={data.groups}>
+      <Navbar name={data.settings.name} />
+      <main>
+        <Hero />
+        <Features />
+        <Programs groups={data.groups} />
+        <ScheduleMenu schedule={data.schedule} menu={data.menu} />
+        <Pricing groups={data.groups} />
+        <Gallery items={data.gallery} />
+        <Testimonials items={data.testimonials} />
+        <Faq items={data.faq} />
+        <CtaBanner />
+      </main>
+      <Footer settings={data.settings} />
+    </UiProvider>
+  );
+}

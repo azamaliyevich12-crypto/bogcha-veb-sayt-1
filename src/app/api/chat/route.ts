@@ -1,0 +1,140 @@
+import { openai } from "@ai-sdk/openai";
+import { isStepCount, streamText, tool } from "ai";
+import { z } from "zod";
+import { buildSystemPrompt, detectLang, fallbackAnswer, getKnowledge } from "@/lib/knowledge";
+import { createLead } from "@/lib/leads";
+import { toLang, type Lang } from "@/lib/locale";
+import { isValidUzPhone } from "@/lib/phone";
+import { prisma } from "@/lib/prisma";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
+
+const bodySchema = z.object({
+  messages: z
+    .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().trim().min(1).max(2000) }))
+    .min(1)
+    .max(60),
+  locale: z.enum(["uz", "ru", "en"]),
+  sessionId: z.string().max(40).optional(),
+});
+
+const SESSION_HEADER = "X-Chat-Session-Id";
+
+/**
+ * POST /api/chat — AI maslahatchi.
+ * Javob oddiy matn oqimi (streaming) ko'rinishida qaytadi, sessiya ID esa X-Chat-Session-Id sarlavhasida.
+ */
+export async function POST(request: Request) {
+  if (!rateLimit(`chat:${clientIp(request)}`, 20, 60_000)) {
+    return new Response("Too many requests", { status: 429 });
+  }
+
+  const parsed = bodySchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return new Response("Bad request", { status: 400 });
+
+  const { messages, locale } = parsed.data;
+  const siteLang = toLang(locale);
+  const last = messages[messages.length - 1];
+  if (last.role !== "user") return new Response("Last message must be from the user", { status: 400 });
+
+  const knowledge = await getKnowledge();
+  const messageLang = detectLang(last.content, siteLang);
+
+  // Suhbat tarixini saqlaymiz (Admin panelda tahlil qilish uchun).
+  const session =
+    (parsed.data.sessionId &&
+      (await prisma.chatSession.findUnique({ where: { id: parsed.data.sessionId }, select: { id: true } }))) ||
+    (await prisma.chatSession.create({ data: { language: siteLang }, select: { id: true } }));
+  await prisma.chatMessage.create({
+    data: { sessionId: session.id, role: "USER", content: last.content, language: messageLang },
+  });
+
+  const saveAnswer = (content: string, language: Lang) =>
+    prisma.chatMessage
+      .create({ data: { sessionId: session.id, role: "ASSISTANT", content, language } })
+      .catch((err) => console.error("Chat javobi saqlanmadi:", err));
+
+  const headers = { [SESSION_HEADER]: session.id, "Cache-Control": "no-store" };
+
+  // OPENAI_API_KEY yo'q bo'lsa — bilimlar bazasidan oddiy qidiruv.
+  if (!process.env.OPENAI_API_KEY) {
+    const answer = fallbackAnswer(knowledge, last.content, siteLang);
+    await saveAnswer(answer.text, answer.lang);
+    return new Response(simulateStream(answer.text), {
+      headers: { ...headers, "Content-Type": "text/plain; charset=utf-8" },
+    });
+  }
+
+  const result = streamText({
+    model: openai(process.env.OPENAI_MODEL || "gpt-4o-mini"),
+    instructions: buildSystemPrompt(knowledge, siteLang),
+    messages: messages.slice(-20),
+    temperature: 0.3,
+    maxOutputTokens: 600,
+    stopWhen: isStepCount(4),
+    tools: {
+      createLead: tool({
+        description:
+          "Save an enrollment application or a free tour booking for the kindergarten. Call ONLY after the parent has confirmed all details.",
+        inputSchema: z.object({
+          type: z.enum(["ENROLLMENT", "TOUR"]).describe("ENROLLMENT to apply for a place, TOUR to book a free visit"),
+          parentName: z.string().min(2).describe("Parent's full name"),
+          phone: z.string().describe("Parent's phone number, Uzbek format, e.g. +998 90 123 45 67"),
+          childName: z.string().min(1).describe("Child's first name"),
+          childAgeYears: z.number().min(1).max(8).describe("Child's age in years, e.g. 1.5 or 4"),
+          telegramUsername: z.string().optional().describe("Optional Telegram username"),
+          notes: z.string().max(500).optional().describe("Optional notes: allergies, preferred tour time, etc."),
+          language: z.enum(["UZ", "RU", "EN"]).describe("Language the parent is writing in"),
+        }),
+        execute: async (input) => {
+          if (!isValidUzPhone(input.phone)) {
+            return { ok: false, error: "Invalid phone number. Ask the parent for a valid +998 XX XXX XX XX number." };
+          }
+          try {
+            const lead = await createLead({
+              type: input.type,
+              parentName: input.parentName,
+              phone: input.phone,
+              telegramUsername: input.telegramUsername,
+              childName: input.childName,
+              childAge: input.childAgeYears,
+              notes: input.notes,
+              preferredLang: input.language,
+              source: "AI_CHAT",
+              chatSessionId: session.id,
+            });
+            return { ok: true, ticketNumber: lead.ticketNumber };
+          } catch (err) {
+            console.error("AI chat arizasi saqlanmadi:", err);
+            return { ok: false, error: "Could not save the application." };
+          }
+        },
+      }),
+    },
+    onEnd: async (event) => {
+      const text = event.steps
+        .map((s) => s.text)
+        .filter(Boolean)
+        .join("\n")
+        .trim();
+      if (text) await saveAnswer(text, messageLang);
+    },
+    onError: ({ error }) => console.error("AI chat xatosi:", error),
+  });
+
+  return result.toTextStreamResponse({ headers });
+}
+
+/** Fallback javobni ham AI kabi bo'lak-bo'lak yuboramiz. */
+function simulateStream(text: string): ReadableStream<Uint8Array> {
+  const encoder = new TextEncoder();
+  const chunks = text.match(/\S+\s*/g) ?? [text];
+  let i = 0;
+  return new ReadableStream({
+    async pull(controller) {
+      if (i >= chunks.length) return controller.close();
+      controller.enqueue(encoder.encode(chunks.slice(i, i + 2).join("")));
+      i += 2;
+      await new Promise((r) => setTimeout(r, 25));
+    },
+  });
+}

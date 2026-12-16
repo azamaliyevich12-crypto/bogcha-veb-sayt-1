@@ -1,0 +1,218 @@
+{
+  "meta": {
+    "title": "SmartKids — a modern kindergarten in Tashkent",
+    "description": "A safe, joyful and modern kindergarten for children aged 1.5–7: English, IT basics, 5 halal meals a day and 24/7 CCTV. Book a free tour."
+  },
+  "common": {
+    "currency": "UZS",
+    "years": "years",
+    "perMonth": "per month",
+    "optional": "optional",
+    "logoAlt": "SmartKids kindergarten"
+  },
+  "nav": {
+    "about": "About us",
+    "programs": "Programs",
+    "schedule": "Schedule & Menu",
+    "pricing": "Pricing",
+    "gallery": "Gallery",
+    "contact": "Contact",
+    "enroll": "Enroll now",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "language": "Language"
+  },
+  "hero": {
+    "badge": "Now enrolling for 2026–2027",
+    "titleStart": "Your child’s",
+    "titleHighlight": "happy future",
+    "titleEnd": "starts here",
+    "subtitle": "A safe, warm and modern place for children aged 1.5 to 7: learning through play, English, IT basics and caring teachers.",
+    "ctaTour": "Book a free tour",
+    "ctaAi": "Ask our AI assistant",
+    "trustCctv": "24/7 CCTV",
+    "trustFood": "5 halal meals a day",
+    "trustEnglish": "English & IT basics",
+    "statGroup": "children per group",
+    "statTeachers": "teachers in every group",
+    "statAge": "years — age range"
+  },
+  "features": {
+    "eyebrow": "Why choose us?",
+    "title": "Why parents choose SmartKids",
+    "subtitle": "We have thought through every detail so your child is safe, well fed and happy.",
+    "safety": {
+      "title": "Safety & supervision",
+      "text": "FaceID entry, 24/7 CCTV and live cameras for parents."
+    },
+    "food": {
+      "title": "Wholesome food",
+      "text": "5 halal meals a day, cooked fresh in our own kitchen to a dietitian’s menu."
+    },
+    "teachers": {
+      "title": "Qualified teachers",
+      "text": "Degree-holding teachers, a child psychologist, a speech therapist and a nurse."
+    },
+    "small": {
+      "title": "Small groups",
+      "text": "10–15 children per group, so every child gets attention and care."
+    },
+    "english": {
+      "title": "English & IT",
+      "text": "English from age 3, plus IT basics through robotics and logic games."
+    },
+    "care": {
+      "title": "Gentle adaptation",
+      "text": "A 2-week adaptation program with our psychologist — no tears at drop-off."
+    }
+  },
+  "programs": {
+    "eyebrow": "Programs & age groups",
+    "title": "Choose your child’s age",
+    "subtitle": "Each group’s program is designed around your child’s age and stage of development.",
+    "ageLabel": "{range} years",
+    "capacity": "Group size",
+    "capacityValue": "{count} children",
+    "spots": "Available spots",
+    "spotsValue": "{count}",
+    "activities": "Activities",
+    "fee": "Monthly fee",
+    "apply": "Apply for this group",
+    "full": "Join the waiting list"
+  },
+  "schedule": {
+    "eyebrow": "Schedule & Menu",
+    "title": "A day at SmartKids",
+    "subtitle": "The question parents ask most: what does my child do all day, and what do they eat?",
+    "tabDaily": "Daily schedule",
+    "tabMenu": "Weekly menu",
+    "days": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday"
+    },
+    "meals": {
+      "breakfast": "Breakfast",
+      "snack": "Fruit break",
+      "lunch": "Lunch",
+      "afternoon": "Afternoon snack",
+      "dinner": "Dinner"
+    },
+    "menuNote": "Our menu is planned by a dietitian. Children with allergies get separate meals."
+  },
+  "pricing": {
+    "eyebrow": "Pricing",
+    "title": "Clear prices, no hidden fees",
+    "subtitle": "Every fee includes 5 meals a day, all lessons and clubs, plus our psychologist and nurse.",
+    "spotsLeft": "{count, plural, =0 {No spots left} one {# spot left} other {# spots left}}",
+    "apply": "Apply now",
+    "popular": "Most popular",
+    "discountsTitle": "Discounts",
+    "discounts": [
+      "Second child — 10% off",
+      "Pay 6 months in advance — 5% off",
+      "Pay 12 months in advance — 1 month free"
+    ]
+  },
+  "gallery": {
+    "eyebrow": "Photo gallery & virtual tour",
+    "title": "Take a look inside",
+    "subtitle": "Playrooms, bedroom, kitchen and yard. Tap a photo to enlarge it.",
+    "open": "Enlarge: {title}",
+    "close": "Close",
+    "prev": "Previous photo",
+    "next": "Next photo",
+    "counter": "{current} / {total}"
+  },
+  "testimonials": {
+    "eyebrow": "What parents say",
+    "title": "Families who trust us",
+    "prev": "Previous review",
+    "next": "Next review",
+    "goTo": "Go to review {index}"
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Frequently asked questions",
+    "subtitle": "Can’t find your answer? Our AI assistant is here to help 24/7.",
+    "askAi": "Ask our AI assistant"
+  },
+  "cta": {
+    "title": "See our kindergarten for yourself",
+    "text": "Book a free tour: we’ll show you around, introduce you to our teachers and answer all your questions.",
+    "button": "Book a free tour"
+  },
+  "footer": {
+    "tagline": "A safe, joyful and modern kindergarten for children aged 1.5–7.",
+    "contacts": "Contact",
+    "address": "Address",
+    "hours": "Opening hours",
+    "phone": "Phone",
+    "email": "Email",
+    "follow": "Follow us",
+    "nav": "Sections",
+    "mapTitle": "Kindergarten location on the map",
+    "openMap": "Open in map",
+    "rights": "All rights reserved."
+  },
+  "form": {
+    "title": "Online application",
+    "subtitle": "Leave your details and our administrator will contact you shortly.",
+    "typeLabel": "Application type",
+    "typeEnrollment": "Enrollment",
+    "typeTour": "Book a tour",
+    "parentName": "Parent’s full name",
+    "parentNamePlaceholder": "e.g. Dilnoza Karimova",
+    "phone": "Phone number",
+    "telegram": "Telegram username",
+    "telegramPlaceholder": "@username",
+    "childName": "Child’s name",
+    "childNamePlaceholder": "e.g. Amir",
+    "childBirthDate": "Date of birth",
+    "group": "Group",
+    "groupPlaceholder": "Choose a group",
+    "groupSuggested": "Group selected automatically by age",
+    "groupNone": "We don’t have a group for this age (1.5–7 years)",
+    "notes": "Additional notes",
+    "notesPlaceholder": "Allergies, special needs or a convenient time",
+    "submit": "Send application",
+    "submitting": "Sending...",
+    "successTitle": "Application received!",
+    "successText": "Thank you! Our administrator will contact you during working hours.",
+    "ticket": "Application ID",
+    "done": "Close",
+    "close": "Close dialog",
+    "errors": {
+      "required": "Please fill in this field",
+      "nameShort": "Enter at least 3 letters",
+      "childNameShort": "Enter at least 2 letters",
+      "phone": "Enter the number as +998 XX XXX XX XX",
+      "telegram": "A username is 5–32 Latin letters, digits or _",
+      "birthDate": "The child must be between 1 and 8 years old",
+      "tooLong": "The text is too long",
+      "generic": "Something went wrong. Please try again or give us a call.",
+      "rateLimit": "Too many attempts. Please try again a little later."
+    }
+  },
+  "chat": {
+    "title": "SmartKids AI",
+    "status": "Online · 24/7",
+    "open": "Open chat with the AI assistant",
+    "close": "Close chat",
+    "greeting": "Hello! 👋 I’m the SmartKids AI assistant. Ask me about fees, available spots, the menu or enrollment and I’ll answer right away. I can also register your child right here.",
+    "placeholder": "Type your question...",
+    "send": "Send",
+    "quick": [
+      "What is the monthly fee?",
+      "What documents are required?",
+      "What is the weekly menu?",
+      "Are there available spots?"
+    ],
+    "error": "Sorry, something went wrong. Please try again.",
+    "disclaimer": "AI answers are based on our kindergarten’s information. Call the administrator for confirmed details.",
+    "reset": "New chat"
+  }
+}
