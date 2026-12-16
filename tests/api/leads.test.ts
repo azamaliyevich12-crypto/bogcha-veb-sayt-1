@@ -21,9 +21,9 @@ const birthDate = (() => {
 
 const valid = {
   type: "TOUR",
-  parentName: "Karimova Dilnoza",
+  childFullName: "Karimov Amir",
   phone: "+998 90 123 45 67",
-  childName: "Amir",
+  address: "Yunusobod tumani, 4-mavze",
   childBirthDate: birthDate,
   locale: "ru",
 };
@@ -41,7 +41,9 @@ describe("POST /api/leads", () => {
     expect(createLead).toHaveBeenCalledWith(
       expect.objectContaining({
         type: "TOUR",
-        preferredLang: "RU",
+        childFullName: "Karimov Amir",
+        address: "Yunusobod tumani, 4-mavze",
+        preferredLanguage: "RU",
         source: "WEBSITE_FORM",
         childBirthDate: new Date(birthDate),
       }),

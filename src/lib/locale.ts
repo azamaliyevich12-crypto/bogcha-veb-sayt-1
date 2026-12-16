@@ -17,9 +17,9 @@ export function pickList<T extends object>(row: T, field: string, locale: Locale
   return Array.isArray(value) ? value.map(String) : [];
 }
 
-/** 3900000 → "3 900 000 so‘m" / "3 900 000 сум" / "3,900,000 UZS" */
+/** 3900000 → "3 900 000 sóm" / "3 900 000 сум" / "3,900,000 UZS" */
 export function formatFee(amount: number, locale: Locale): string {
-  const currency = { uz: "so‘m", ru: "сум", en: "UZS" }[locale];
+  const currency = { uz: "sóm", ru: "сум", en: "UZS" }[locale];
   const number =
     locale === "en"
       ? amount.toLocaleString("en-US")

@@ -3,7 +3,7 @@ import { formatFee, pick, pickList, toLang, toLocale } from "@/lib/locale";
 
 describe("locale helpers", () => {
   it("narxni har bir tilda to'g'ri formatlaydi", () => {
-    expect(formatFee(3_900_000, "uz")).toBe("3 900 000 so‘m");
+    expect(formatFee(3_900_000, "uz")).toBe("3 900 000 sóm");
     expect(formatFee(3_900_000, "ru")).toBe("3 900 000 сум");
     expect(formatFee(3_900_000, "en")).toBe("3,900,000 UZS");
   });

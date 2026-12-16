@@ -1,12 +1,16 @@
-import { openai } from "@ai-sdk/openai";
+import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { isStepCount, streamText, tool } from "ai";
 import { z } from "zod";
-import { buildSystemPrompt, detectLang, fallbackAnswer, getKnowledge } from "@/lib/knowledge";
+import { buildSystemPrompt, detectLangStrict, fallbackAnswer, getKnowledge } from "@/lib/knowledge";
 import { createLead } from "@/lib/leads";
 import { toLang, type Lang } from "@/lib/locale";
 import { isValidUzPhone } from "@/lib/phone";
 import { prisma } from "@/lib/prisma";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { newUzbekLatinStream, toNewUzbekLatin } from "@/lib/uz-alphabet";
+
+/** PRD: gemini-2.5-flash. Boshqa modelga o'tish uchun GEMINI_MODEL ni o'zgartiring. */
+const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
 
 const bodySchema = z.object({
   messages: z
@@ -37,7 +41,13 @@ export async function POST(request: Request) {
   if (last.role !== "user") return new Response("Last message must be from the user", { status: 400 });
 
   const knowledge = await getKnowledge();
-  const messageLang = detectLang(last.content, siteLang);
+  // Javob tili: ota-onaning tili aniq ko'ringan oxirgi xabari bo'yicha (faqat raqam yozilsa ham til saqlanadi)
+  const messageLang =
+    messages
+      .filter((m) => m.role === "user")
+      .reverse()
+      .map((m) => detectLangStrict(m.content))
+      .find((l) => l !== null) ?? siteLang;
 
   // Suhbat tarixini saqlaymiz (Admin panelda tahlil qilish uchun).
   const session =
@@ -55,17 +65,20 @@ export async function POST(request: Request) {
 
   const headers = { [SESSION_HEADER]: session.id, "Cache-Control": "no-store" };
 
-  // OPENAI_API_KEY yo'q bo'lsa — bilimlar bazasidan oddiy qidiruv.
-  if (!process.env.OPENAI_API_KEY) {
-    const answer = fallbackAnswer(knowledge, last.content, siteLang);
+  // GEMINI_API_KEY yo'q bo'lsa — bilimlar bazasidan oddiy qidiruv.
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    const answer = fallbackAnswer(knowledge, last.content, messageLang);
     await saveAnswer(answer.text, answer.lang);
     return new Response(simulateStream(answer.text), {
       headers: { ...headers, "Content-Type": "text/plain; charset=utf-8" },
     });
   }
 
+  const uzbekReply = messageLang === "UZ";
+  const google = createGoogleGenerativeAI({ apiKey });
   const result = streamText({
-    model: openai(process.env.OPENAI_MODEL || "gpt-4o-mini"),
+    model: google(process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL),
     instructions: buildSystemPrompt(knowledge, siteLang),
     messages: messages.slice(-20),
     temperature: 0.3,
@@ -77,10 +90,11 @@ export async function POST(request: Request) {
           "Save an enrollment application or a free tour booking for the kindergarten. Call ONLY after the parent has confirmed all details.",
         inputSchema: z.object({
           type: z.enum(["ENROLLMENT", "TOUR"]).describe("ENROLLMENT to apply for a place, TOUR to book a free visit"),
-          parentName: z.string().min(2).describe("Parent's full name"),
-          phone: z.string().describe("Parent's phone number, Uzbek format, e.g. +998 90 123 45 67"),
-          childName: z.string().min(1).describe("Child's first name"),
-          childAgeYears: z.number().min(1).max(8).describe("Child's age in years, e.g. 1.5 or 4"),
+          childFullName: z.string().min(3).describe("Child's first and last name (required)"),
+          phone: z.string().describe("Parent's phone number, Uzbek format, e.g. +998 90 123 45 67 (required)"),
+          address: z.string().min(3).describe("Home address: district, mahalla or street (required)"),
+          childAgeYears: z.number().min(1).max(8).describe("Child's age in years, e.g. 1.5 or 4 (required)"),
+          parentName: z.string().optional().describe("Optional parent's name"),
           telegramUsername: z.string().optional().describe("Optional Telegram username"),
           notes: z.string().max(500).optional().describe("Optional notes: allergies, preferred tour time, etc."),
           language: z.enum(["UZ", "RU", "EN"]).describe("Language the parent is writing in"),
@@ -93,13 +107,14 @@ export async function POST(request: Request) {
           try {
             const lead = await createLead({
               type: input.type,
-              parentName: input.parentName,
+              childFullName: input.childFullName,
               phone: input.phone,
+              address: input.address,
+              parentName: input.parentName,
               telegramUsername: input.telegramUsername,
-              childName: input.childName,
               childAge: input.childAgeYears,
               notes: input.notes,
-              preferredLang: input.language,
+              preferredLanguage: input.language,
               source: "AI_CHAT",
               chatSessionId: session.id,
             });
@@ -117,12 +132,16 @@ export async function POST(request: Request) {
         .filter(Boolean)
         .join("\n")
         .trim();
-      if (text) await saveAnswer(text, messageLang);
+      if (text) await saveAnswer(uzbekReply ? toNewUzbekLatin(text) : text, messageLang);
     },
     onError: ({ error }) => console.error("AI chat xatosi:", error),
   });
 
-  return result.toTextStreamResponse({ headers });
+  // O'zbekcha javoblar har doim yangi alifboda bo'lishi shart (PRD) — model eski yozuvni ishlatsa ham tuzatamiz
+  const body = uzbekReply ? result.textStream.pipeThrough(newUzbekLatinStream()) : result.textStream;
+  return new Response(body.pipeThrough(new TextEncoderStream()), {
+    headers: { ...headers, "Content-Type": "text/plain; charset=utf-8" },
+  });
 }
 
 /** Fallback javobni ham AI kabi bo'lak-bo'lak yuboramiz. */

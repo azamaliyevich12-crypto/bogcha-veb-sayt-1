@@ -30,7 +30,7 @@ export const knowledgeFixture = {
     phonePrimary: "+998 71 200 00 00",
     phoneSecondary: null,
     email: "info@example.com",
-    addressUz: "Toshkent",
+    addressUz: "Toşkent",
     addressRu: "Ташкент",
     addressEn: "Tashkent",
     latitude: 41.3,
@@ -50,7 +50,7 @@ export const knowledgeFixture = {
       id: "g1",
       slug: "junior",
       sortOrder: 0,
-      nameUz: "Kichik guruh",
+      nameUz: "Kiçik guruh",
       nameRu: "Младшая группа",
       nameEn: "Junior Group",
       ageRange: "3 – 4",
@@ -75,18 +75,18 @@ export const knowledgeFixture = {
   kb: [
     kb(
       "fees",
-      ["Oylik to‘lov qancha?", "Сколько стоит обучение?", "What is the monthly fee?"],
-      ["Oylik to‘lov 3 800 000 so‘m.", "Стоимость 3 800 000 сум в месяц.", "The fee is 3,800,000 UZS per month."],
+      ["Oylik tólov qança?", "Сколько стоит обучение?", "What is the monthly fee?"],
+      ["Oylik tólov 3 800 000 sóm.", "Стоимость 3 800 000 сум в месяц.", "The fee is 3,800,000 UZS per month."],
     ),
     kb(
       "documents",
-      ["Qabul uchun qanday hujjatlar kerak?", "Какие документы нужны для поступления?", "What documents are required?"],
-      ["Tug‘ilganlik guvohnomasi va tibbiy ma’lumotnoma.", "Свидетельство о рождении и медсправка.", "Birth certificate and a medical certificate."],
+      ["Qabul uçun qanday hujjatlar kerak?", "Какие документы нужны для поступления?", "What documents are required?"],
+      ["Tuǵilganlik guvohnomasi va tibbiy ma’lumotnoma.", "Свидетельство о рождении и медсправка.", "Birth certificate and a medical certificate."],
     ),
     kb(
       "transport",
       ["Transport xizmati bormi?", "Есть ли трансфер?", "Do you provide transport?"],
-      ["Transport xizmati yo‘q.", "Трансфера нет.", "We don’t offer a bus service."],
+      ["Transport xizmati yóq.", "Трансфера нет.", "We don’t offer a bus service."],
     ),
   ],
 } as unknown as Knowledge;

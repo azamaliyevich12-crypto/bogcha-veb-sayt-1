@@ -22,7 +22,7 @@ export function StructuredData({ data, locale }: { data: SiteData; locale: Local
     address: {
       "@type": "PostalAddress",
       streetAddress: settings.address,
-      addressLocality: locale === "ru" ? "Ташкент" : "Toshkent",
+      addressLocality: { uz: "Toşkent", ru: "Ташкент", en: "Tashkent" }[locale],
       addressCountry: "UZ",
     },
     geo: { "@type": "GeoCoordinates", latitude: settings.latitude, longitude: settings.longitude },

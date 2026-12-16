@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 export const SCROLL_KEY = "smartkids-scroll";
 
 const labels: Record<Locale, string> = { uz: "UZ", ru: "RU", en: "EN" };
-const names: Record<Locale, string> = { uz: "O‘zbekcha", ru: "Русский", en: "English" };
+const names: Record<Locale, string> = { uz: "Ózbekça", ru: "Русский", en: "English" };
 
 /** UZ | RU | EN pill-switcher */
 export function LanguageSwitcher({ className }: { className?: string }) {

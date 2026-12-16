@@ -3,9 +3,9 @@ import { THEME_COLOR } from "@/lib/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "SmartKids — bolalar bog‘chasi",
+    name: "SmartKids — bolalar boǵçasi",
     short_name: "SmartKids",
-    description: "1.5–7 yoshli bolalar uchun zamonaviy bog‘cha",
+    description: "1.5–7 yoşli bolalar uçun zamonaviy boǵça",
     start_url: "/",
     display: "standalone",
     background_color: "#FFFDF9",

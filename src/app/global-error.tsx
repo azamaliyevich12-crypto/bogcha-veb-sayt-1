@@ -18,7 +18,7 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
             onClick={() => retry()}
             className="mt-8 h-12 cursor-pointer rounded-[20px] bg-sun px-6 font-bold text-ink"
           >
-            Qayta urinish · Повторить · Try again
+            Qayta uriniş · Повторить · Try again
           </button>
         </main>
       </body>

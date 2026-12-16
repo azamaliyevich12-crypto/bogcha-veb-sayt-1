@@ -46,10 +46,11 @@ export function EnrollmentModal({ open, initialType = "ENROLLMENT", initialGroup
     mode: "onTouched",
     defaultValues: {
       type: initialType,
-      parentName: "",
+      childFullName: "",
       phone: "+998 ",
+      address: "",
+      parentName: "",
       telegramUsername: "",
-      childName: "",
       childBirthDate: "",
       groupId: initialGroupId ?? "",
       notes: "",
@@ -68,7 +69,7 @@ export function EnrollmentModal({ open, initialType = "ENROLLMENT", initialGroup
     if (!open) return;
     const previouslyFocused = document.activeElement as HTMLElement | null;
     document.body.style.overflow = "hidden";
-    const timer = setTimeout(() => panelRef.current?.querySelector<HTMLElement>('input[name="parentName"]')?.focus(), 50);
+    const timer = setTimeout(() => panelRef.current?.querySelector<HTMLElement>('input[name="childFullName"]')?.focus(), 50);
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onCloseRef.current();
@@ -201,14 +202,26 @@ export function EnrollmentModal({ open, initialType = "ENROLLMENT", initialGroup
                 </fieldset>
 
                 <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                  <Field label={t("parentName")} error={err(errors.parentName)} className="sm:col-span-2">
+                  <Field label={t("childFullName")} error={err(errors.childFullName)} className="sm:col-span-2">
                     {(p) => (
                       <input
                         {...p}
-                        {...register("parentName")}
-                        autoComplete="name"
-                        placeholder={t("parentNamePlaceholder")}
-                        className={inputClass(!!errors.parentName)}
+                        {...register("childFullName")}
+                        autoComplete="off"
+                        placeholder={t("childFullNamePlaceholder")}
+                        className={inputClass(!!errors.childFullName)}
+                      />
+                    )}
+                  </Field>
+
+                  <Field label={t("childBirthDate")} error={err(errors.childBirthDate)}>
+                    {(p) => (
+                      <input
+                        {...p}
+                        type="date"
+                        max={todayIso()}
+                        {...register("childBirthDate", { onChange: (e) => onBirthDateChange(e.target.value) })}
+                        className={inputClass(!!errors.childBirthDate)}
                       />
                     )}
                   </Field>
@@ -237,6 +250,30 @@ export function EnrollmentModal({ open, initialType = "ENROLLMENT", initialGroup
                     )}
                   </Field>
 
+                  <Field label={t("address")} error={err(errors.address)} className="sm:col-span-2">
+                    {(p) => (
+                      <input
+                        {...p}
+                        {...register("address")}
+                        autoComplete="street-address"
+                        placeholder={t("addressPlaceholder")}
+                        className={inputClass(!!errors.address)}
+                      />
+                    )}
+                  </Field>
+
+                  <Field label={t("parentName")} optional={tc("optional")} error={err(errors.parentName)}>
+                    {(p) => (
+                      <input
+                        {...p}
+                        {...register("parentName")}
+                        autoComplete="name"
+                        placeholder={t("parentNamePlaceholder")}
+                        className={inputClass(!!errors.parentName)}
+                      />
+                    )}
+                  </Field>
+
                   <Field label={t("telegram")} optional={tc("optional")} error={err(errors.telegramUsername)}>
                     {(p) => (
                       <input
@@ -245,30 +282,6 @@ export function EnrollmentModal({ open, initialType = "ENROLLMENT", initialGroup
                         autoComplete="off"
                         placeholder={t("telegramPlaceholder")}
                         className={inputClass(!!errors.telegramUsername)}
-                      />
-                    )}
-                  </Field>
-
-                  <Field label={t("childName")} error={err(errors.childName)}>
-                    {(p) => (
-                      <input
-                        {...p}
-                        {...register("childName")}
-                        autoComplete="off"
-                        placeholder={t("childNamePlaceholder")}
-                        className={inputClass(!!errors.childName)}
-                      />
-                    )}
-                  </Field>
-
-                  <Field label={t("childBirthDate")} error={err(errors.childBirthDate)}>
-                    {(p) => (
-                      <input
-                        {...p}
-                        type="date"
-                        max={todayIso()}
-                        {...register("childBirthDate", { onChange: (e) => onBirthDateChange(e.target.value) })}
-                        className={inputClass(!!errors.childBirthDate)}
                       />
                     )}
                   </Field>

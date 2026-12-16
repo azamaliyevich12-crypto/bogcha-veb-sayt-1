@@ -20,14 +20,15 @@ export async function POST(request: Request) {
   try {
     const lead = await createLead({
       type: data.type,
-      parentName: data.parentName,
+      childFullName: data.childFullName,
       phone: data.phone,
+      address: data.address,
+      parentName: data.parentName,
       telegramUsername: data.telegramUsername,
-      childName: data.childName,
       childBirthDate: new Date(data.childBirthDate),
       groupId: data.groupId,
       notes: data.notes,
-      preferredLang: toLang(data.locale),
+      preferredLanguage: toLang(data.locale),
       source: "WEBSITE_FORM",
     });
     return Response.json({ ticketNumber: lead.ticketNumber }, { status: 201 });

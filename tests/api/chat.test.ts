@@ -12,7 +12,20 @@ vi.mock("@/lib/knowledge", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/knowledge")>()),
   getKnowledge: vi.fn(async () => knowledgeFixture),
 }));
-vi.mock("@/lib/leads", () => ({ createLead: vi.fn() }));
+const createLead = vi.fn();
+vi.mock("@/lib/leads", () => ({ createLead }));
+
+// Gemini'ga haqiqiy so'rov yubormaymiz: streamText chaqiruvini ushlab, tayyor javob oqimini qaytaramiz
+const streamText = vi.fn();
+vi.mock("ai", async (importOriginal) => ({ ...(await importOriginal<typeof import("ai")>()), streamText }));
+const fakeStream = (chunks: string[]) => ({
+  textStream: new ReadableStream<string>({
+    start(c) {
+      chunks.forEach((x) => c.enqueue(x));
+      c.close();
+    },
+  }),
+});
 
 const { POST } = await import("@/app/api/chat/route");
 
@@ -24,9 +37,9 @@ const request = (body: unknown) =>
     body: JSON.stringify(body),
   });
 
-describe("POST /api/chat (OPENAI_API_KEY'siz rejim)", () => {
+describe("POST /api/chat (GEMINI_API_KEY'siz rejim)", () => {
   beforeEach(() => {
-    vi.stubEnv("OPENAI_API_KEY", "");
+    vi.stubEnv("GEMINI_API_KEY", "");
     prisma.chatSession.findUnique.mockResolvedValue(null);
     prisma.chatSession.create.mockResolvedValue({ id: "session-1" });
     prisma.chatMessage.create.mockResolvedValue({});
@@ -64,5 +77,67 @@ describe("POST /api/chat (OPENAI_API_KEY'siz rejim)", () => {
     expect(
       (await POST(request({ locale: "uz", messages: [{ role: "user", content: "x".repeat(2001) }] }))).status,
     ).toBe(400);
+  });
+});
+
+describe("POST /api/chat (Gemini rejimi)", () => {
+  beforeEach(() => {
+    vi.stubEnv("GEMINI_API_KEY", "test-key");
+    vi.stubEnv("GEMINI_MODEL", "");
+    streamText.mockReset();
+    createLead.mockReset();
+    prisma.chatSession.findUnique.mockResolvedValue(null);
+    prisma.chatSession.create.mockResolvedValue({ id: "session-2" });
+    prisma.chatMessage.create.mockResolvedValue({});
+  });
+
+  it("gemini-2.5-flash modelini qat'iy qoidalar bilan chaqiradi", async () => {
+    streamText.mockReturnValue(fakeStream(["Hello!"]));
+    await POST(request({ locale: "en", messages: [{ role: "user", content: "What is the monthly fee?" }] }));
+    const args = streamText.mock.calls[0][0];
+    expect(args.model.modelId).toBe("gemini-2.5-flash");
+    expect(args.instructions).toContain("Do NOT answer ANY other topic");
+    expect(Object.keys(args.tools)).toEqual(["createLead"]);
+  });
+
+  it("o'zbekcha javobni yangi alifboga o'tkazib yuboradi", async () => {
+    streamText.mockReturnValue(fakeStream(["Bog‘", "chamizda bo‘s", "h o‘rinlar bor. Ro‘yxatdan o‘tish uchun ", "qo‘ng‘iroq qiling."]));
+    const res = await POST(request({ locale: "uz", messages: [{ role: "user", content: "Bo‘sh o‘rinlar bormi?" }] }));
+    expect(await res.text()).toBe("Boǵçamizda bóş órinlar bor. Róyxatdan ótiş uçun qónǵiroq qiling.");
+  });
+
+  it("inglizcha va ruscha javoblarga tegmaydi", async () => {
+    streamText.mockReturnValue(fakeStream(["She can choose ", "the school-prep group."]));
+    const res = await POST(request({ locale: "uz", messages: [{ role: "user", content: "What is the monthly fee?" }] }));
+    expect(await res.text()).toBe("She can choose the school-prep group.");
+  });
+
+  it("chatdagi ariza PRD'dagi maydonlar bilan saqlanadi", async () => {
+    streamText.mockReturnValue(fakeStream(["OK"]));
+    createLead.mockResolvedValue({ ticketNumber: "SK-1050" });
+    await POST(request({ locale: "ru", messages: [{ role: "user", content: "Хочу записать ребёнка" }] }));
+    const { execute } = streamText.mock.calls[0][0].tools.createLead;
+
+    const input = {
+      type: "ENROLLMENT",
+      childFullName: "Амир Каримов",
+      phone: "90 123 45 67",
+      address: "Чиланзар, 9-квартал",
+      childAgeYears: 4,
+      language: "RU",
+    };
+    expect(await execute(input, {})).toEqual({ ok: true, ticketNumber: "SK-1050" });
+    expect(createLead).toHaveBeenCalledWith(
+      expect.objectContaining({
+        childFullName: "Амир Каримов",
+        address: "Чиланзар, 9-квартал",
+        childAge: 4,
+        preferredLanguage: "RU",
+        source: "AI_CHAT",
+        chatSessionId: "session-2",
+      }),
+    );
+
+    expect(await execute({ ...input, phone: "123" }, {})).toMatchObject({ ok: false });
   });
 });

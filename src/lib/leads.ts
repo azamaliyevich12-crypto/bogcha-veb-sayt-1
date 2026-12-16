@@ -6,15 +6,16 @@ import type { Lang } from "./locale";
 
 export type CreateLeadInput = {
   type: "ENROLLMENT" | "TOUR";
-  parentName: string;
+  childFullName: string;
   phone: string;
+  address: string;
+  parentName?: string | null;
   telegramUsername?: string | null;
-  childName: string;
   childBirthDate?: Date | null;
   /** Yil, masalan 1.5 yoki 4. Tug'ilgan sana bo'lsa, shundan hisoblanadi. */
   childAge?: number | null;
   groupId?: string | null;
-  preferredLang: Lang;
+  preferredLanguage: Lang;
   notes?: string | null;
   source: "WEBSITE_FORM" | "AI_CHAT" | "TELEGRAM_BOT";
   chatSessionId?: string;
@@ -43,14 +44,15 @@ export async function createLead(input: CreateLeadInput) {
     const created = await tx.lead.create({
       data: {
         type: input.type,
-        parentName: input.parentName.trim(),
+        childFullName: input.childFullName.trim(),
         phone: formatPhone(phoneDigits(input.phone)),
+        address: input.address.trim(),
+        parentName: input.parentName?.trim() || null,
         telegramUsername: telegram ? `@${telegram}` : null,
-        childName: input.childName.trim(),
         childBirthDate: input.childBirthDate ?? null,
         childAge: months != null ? Math.round((months / 12) * 10) / 10 : null,
         groupId,
-        preferredLang: input.preferredLang,
+        preferredLanguage: input.preferredLanguage,
         notes: input.notes?.trim() || null,
         source: input.source,
       },
@@ -97,13 +99,14 @@ async function notifyNewLead(lead: LeadForNotify) {
   const chatId = process.env.TELEGRAM_ADMIN_CHAT_ID;
   if (token && chatId) {
     const typeLabel = lead.type === "TOUR" ? "🗓 Ekskursiya" : "📝 Qabul";
-    const sourceLabel = { WEBSITE_FORM: "Sayt formasi", AI_CHAT: "AI chat", TELEGRAM_BOT: "Telegram bot" }[lead.source];
+    const sourceLabel = { WEBSITE_FORM: "Sayt formasi", AI_CHAT: "AI çat", TELEGRAM_BOT: "Telegram bot" }[lead.source];
     const text = [
       `🆕 Yangi ariza #${lead.ticketNumber}`,
-      `${typeLabel} · ${sourceLabel} · ${lead.preferredLang}`,
-      `👤 ${lead.parentName}`,
+      `${typeLabel} · ${sourceLabel} · ${lead.preferredLanguage}`,
+      `🧒 ${lead.childFullName}${lead.childAge != null ? `, ${lead.childAge} yoş` : ""}`,
       `📞 ${lead.phone}${lead.telegramUsername ? ` · ${lead.telegramUsername}` : ""}`,
-      `🧒 ${lead.childName}${lead.childAge != null ? `, ${lead.childAge} yosh` : ""}`,
+      `🏠 ${lead.address}`,
+      lead.parentName ? `👤 ${lead.parentName}` : null,
       lead.group ? `👥 ${lead.group.nameUz}` : null,
       lead.notes ? `💬 ${lead.notes}` : null,
     ]

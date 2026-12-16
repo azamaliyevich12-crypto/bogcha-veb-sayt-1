@@ -8,15 +8,30 @@ import { isValidUzPhone } from "./phone";
  */
 export const leadFormSchema = z.object({
   type: z.enum(["ENROLLMENT", "TOUR"]),
-  parentName: z.string().trim().min(1, { error: "required" }).min(3, { error: "nameShort" }).max(100, { error: "tooLong" }),
+  /** Bolaning ism-familiyasi — majburiy (kamida 3 belgi) */
+  childFullName: z
+    .string()
+    .trim()
+    .min(1, { error: "required" })
+    .min(3, { error: "childNameShort" })
+    .max(100, { error: "tooLong" }),
+  /** Admin shu raqamga qo'ng'iroq qiladi — majburiy */
   phone: z.string().refine(isValidUzPhone, { error: "phone" }),
+  /** Yashash manzili (tuman, mahalla yoki ko'cha) — majburiy */
+  address: z.string().trim().min(1, { error: "required" }).min(3, { error: "addressShort" }).max(200, { error: "tooLong" }),
+  /** Ota-onaning ismi — ixtiyoriy */
+  parentName: z
+    .string()
+    .trim()
+    .max(100, { error: "tooLong" })
+    .refine((v) => v === "" || v.length >= 2, { error: "nameShort" })
+    .optional(),
   telegramUsername: z
     .string()
     .trim()
     .max(33, { error: "telegram" })
     .refine((v) => v === "" || /^@?[a-zA-Z0-9_]{5,32}$/.test(v), { error: "telegram" })
     .optional(),
-  childName: z.string().trim().min(1, { error: "required" }).min(2, { error: "childNameShort" }).max(60, { error: "tooLong" }),
   childBirthDate: z
     .string()
     .min(1, { error: "required" })
