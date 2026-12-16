@@ -120,8 +120,9 @@ const stems = (text: string) =>
     .filter((w) => w.length >= 3 && !STOP.has(w))
     .map((w) => w.replace(/'/g, "").slice(0, 5));
 
-const UZ_MARKERS = /\b(qancha|bormi|kerak|nima|qanday|necha|bog'?cha|bola|farzand|uchun|narx|to'lov|salom|rahmat|yosh)/;
-const EN_MARKERS = /\b(what|how|is|are|do|does|fee|price|menu|spots|kindergarten|child|hello|hi|thanks|documents|where|when)\b/;
+// Diqqat: JS'dagi \b kirill harflarini so'z deb hisoblamaydi, shuning uchun so'z chegarasini qo'lda yozamiz.
+const UZ_MARKERS = /(^|\s)(qancha|bormi|kerak|nima|qanday|necha|bog'?cha|bola|farzand|uchun|narx|to'lov|salom|rahmat|yosh)/;
+const EN_MARKERS = /(^|\s)(what|how|is|are|do|does|fee|price|menu|spots|kindergarten|child|hello|hi|thanks|documents|where|when)(?=\s|$)/;
 
 export function detectLang(text: string, fallback: Lang): Lang {
   if (/[а-яё]/i.test(text)) return "RU";
@@ -133,8 +134,8 @@ export function detectLang(text: string, fallback: Lang): Lang {
   return fallback;
 }
 
-const GREETING = /^(salom|assalomu|assalom|привет|здравствуйте|добрый|hello|hi|hey|good (morning|afternoon|evening))\b/;
-const ENROLL = /(yozil|ro'?yxat|ariza|qabul qil|записат|запиш|заявк|поступ|enrol|sign up|register|apply|book)/;
+const GREETING = /^(salom|assalomu|assalom|привет|здравствуйте|добрый|hello|hi|hey|good (morning|afternoon|evening))(?=\s|$)/;
+const ENROLL = /(yozil|yozdir|yozib qo|ro'?yxat|ariza|qabul qil|записат|запиш|заявк|поступ|enrol|sign up|register|apply|book)/;
 
 const phrases = {
   greeting: {

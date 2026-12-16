@@ -5,5 +5,5 @@ export default createMiddleware(routing);
 
 export const config = {
   // API, Next.js ichki fayllari va statik fayllardan tashqari barcha yo'llar
-  matcher: "/((?!api|_next|_vercel|.*\\..*).*)",
+  matcher: "/((?!api|_next|_vercel|apple-icon|.*\\..*).*)",
 };

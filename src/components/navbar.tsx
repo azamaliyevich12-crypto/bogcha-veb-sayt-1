@@ -66,7 +66,7 @@ export function Navbar({ name }: { name: string }) {
                 href={`#${item.id}`}
                 className={cn(
                   "rounded-full px-3.5 py-2 font-display text-[15px] font-bold transition-colors",
-                  active === item.id ? "bg-sun-100 text-sun-600" : "text-ink/75 hover:text-ink",
+                  active === item.id ? "bg-sun-100 text-sun-700" : "text-ink/75 hover:text-ink",
                 )}
               >
                 {t(item.key)}

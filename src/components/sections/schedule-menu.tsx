@@ -18,11 +18,11 @@ const scheduleIcons: Record<string, LucideIcon> = {
 };
 
 const mealStyle: Record<string, { icon: LucideIcon; tone: string }> = {
-  breakfast: { icon: Coffee, tone: "bg-sun-100 text-sun-600" },
+  breakfast: { icon: Coffee, tone: "bg-sun-100 text-sun-700" },
   snack: { icon: Apple, tone: "bg-teal-100 text-teal-700" },
-  lunch: { icon: Soup, tone: "bg-sky-100 text-sky" },
-  afternoon: { icon: Cookie, tone: "bg-berry-100 text-berry" },
-  dinner: { icon: Utensils, tone: "bg-sun-100 text-sun-600" },
+  lunch: { icon: Soup, tone: "bg-sky-100 text-sky-700" },
+  afternoon: { icon: Cookie, tone: "bg-berry-100 text-berry-700" },
+  dinner: { icon: Utensils, tone: "bg-sun-100 text-sun-700" },
 };
 
 const noopSubscribe = () => () => {};
@@ -87,7 +87,7 @@ export function ScheduleMenu({ schedule, menu }: { schedule: SiteData["schedule"
                       <Icon className="size-6" />
                     </span>
                     <div>
-                      <p className="font-display text-sm font-black text-sun-600">{item.time}</p>
+                      <p className="font-display text-sm font-black text-sun-700">{item.time}</p>
                       <h3 className="text-lg leading-snug font-extrabold">{item.title}</h3>
                       <p className="mt-0.5 text-[15px] leading-relaxed text-muted">{item.description}</p>
                     </div>

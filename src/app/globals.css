@@ -6,15 +6,19 @@
   --color-sun: #ff9f1c;
   --color-sun-600: #f08800;
   --color-sun-100: #ffecd1;
+  /* Matn uchun to'q variantlar (WCAG AA, 4.5:1) */
+  --color-sun-700: #a84f00;
   --color-teal: #2ec4b6;
-  --color-teal-700: #13877d;
+  --color-teal-700: #0e6f66;
   --color-teal-100: #d5f5f2;
   --color-sky: #4ea8de;
   --color-sky-100: #dcefff;
+  --color-sky-700: #1a6a9e;
   --color-berry: #ff6b8b;
   --color-berry-100: #ffe1e8;
+  --color-berry-700: #b4234a;
   --color-ink: #1e293b;
-  --color-muted: #64748b;
+  --color-muted: #556377;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-nunito), ui-rounded, system-ui, sans-serif;

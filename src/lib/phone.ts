@@ -1,8 +1,13 @@
-/** Faqat raqamlar, har doim 998 bilan boshlanadi (maksimal 12 ta raqam). */
+/**
+ * Faqat raqamlar, har doim 998 bilan boshlanadi (maksimal 12 ta raqam).
+ * "901234567", "+998 90 123 45 67" va "998901234567" — hammasi "998901234567" bo'ladi.
+ */
 export function phoneDigits(value: string): string {
-  let digits = value.replace(/\D/g, "");
-  if (!digits.startsWith("998")) digits = "998" + digits.replace(/^9?9?8?/, "");
-  return digits.slice(0, 12);
+  const digits = value.replace(/\D/g, "");
+  if (digits.startsWith("998")) return digits.slice(0, 12);
+  // Foydalanuvchi "+998" ning bir qismini o'chirgan bo'lsa ("+99", "+9") — prefiksni tiklaymiz
+  if ("998".startsWith(digits)) return "998";
+  return ("998" + digits).slice(0, 12);
 }
 
 /** "998901234567" → "+998 90 123 45 67" (yozish jarayonida qisman ham ishlaydi) */
@@ -12,6 +17,8 @@ export function formatPhone(value: string): string {
   return "+" + parts.join(" ");
 }
 
+/** To'liq O'zbekiston raqami: 998 + 9 ta raqam ("90 123 45 67" ham qabul qilinadi). */
 export function isValidUzPhone(value: string): boolean {
-  return /^998\d{9}$/.test(value.replace(/\D/g, ""));
+  const digits = value.replace(/\D/g, "");
+  return /^998\d{9}$/.test(digits) || /^\d{9}$/.test(digits);
 }

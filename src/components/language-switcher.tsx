@@ -41,7 +41,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
           type="button"
           onClick={() => change(l)}
           aria-pressed={l === locale}
-          aria-label={names[l]}
+          title={names[l]}
           lang={l}
           className={cn(
             "relative z-10 h-8 w-11 cursor-pointer rounded-full font-display text-sm font-extrabold transition-colors",
@@ -56,6 +56,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
             />
           )}
           {labels[l]}
+          <span className="sr-only"> — {names[l]}</span>
         </button>
       ))}
     </div>

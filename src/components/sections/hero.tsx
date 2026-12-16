@@ -21,9 +21,9 @@ export function Hero() {
       : { initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.7, delay, ease } };
 
   const trust = [
-    { icon: Camera, label: t("trustCctv"), color: "bg-sky-100 text-sky" },
+    { icon: Camera, label: t("trustCctv"), color: "bg-sky-100 text-sky-700" },
     { icon: Utensils, label: t("trustFood"), color: "bg-teal-100 text-teal-700" },
-    { icon: Languages, label: t("trustEnglish"), color: "bg-berry-100 text-berry" },
+    { icon: Languages, label: t("trustEnglish"), color: "bg-berry-100 text-berry-700" },
   ];
 
   return (
@@ -49,7 +49,7 @@ export function Hero() {
             className="mt-6 text-[40px] leading-[1.08] font-black tracking-tight sm:text-6xl lg:text-[52px] xl:text-[64px]"
           >
             {t("titleStart")}{" "}
-            <span className="box-decoration-clone bg-[linear-gradient(transparent_64%,#FFDDAE_64%,#FFDDAE_88%,transparent_88%)] text-sun-600">
+            <span className="box-decoration-clone bg-[linear-gradient(transparent_64%,#FFDDAE_64%,#FFDDAE_88%,transparent_88%)] text-sun-700">
               {t("titleHighlight")}
             </span>{" "}
             {t("titleEnd")}
@@ -124,7 +124,7 @@ function HeroCollage() {
         {...float(8, 6)}
         className="absolute right-[6%] bottom-[0%] rounded-3xl bg-white px-5 py-4 shadow-lift"
       >
-        <p className="font-display text-3xl font-black text-sun-600">1.5–7</p>
+        <p className="font-display text-3xl font-black text-sun-700">1.5–7</p>
         <p className="max-w-[9rem] text-sm leading-snug font-semibold text-muted">{t("statAge")}</p>
       </motion.div>
     </motion.div>

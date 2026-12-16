@@ -15,6 +15,7 @@ import { Testimonials } from "@/components/sections/testimonials";
 import { Faq } from "@/components/sections/faq";
 import { CtaBanner } from "@/components/sections/cta-banner";
 import { Footer } from "@/components/sections/footer";
+import { StructuredData } from "@/components/structured-data";
 
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
@@ -25,8 +26,9 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
   return (
     <UiProvider groups={data.groups}>
+      <StructuredData data={data} locale={locale} />
       <Navbar name={data.settings.name} />
-      <main>
+      <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
         <Features />
         <Programs groups={data.groups} />

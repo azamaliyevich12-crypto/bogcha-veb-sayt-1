@@ -24,7 +24,7 @@ export function CtaBanner() {
               className="relative mt-8"
               onClick={() => openEnrollment({ type: "TOUR" })}
             >
-              <CalendarCheck className="size-5 text-sun-600" />
+              <CalendarCheck className="size-5 text-sun-700" />
               {t("button")}
             </Button>
           </div>

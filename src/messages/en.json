@@ -214,5 +214,20 @@
     "error": "Sorry, something went wrong. Please try again.",
     "disclaimer": "AI answers are based on our kindergarten’s information. Call the administrator for confirmed details.",
     "reset": "New chat"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "Sorry, this page doesn’t exist or has moved. Head back to the home page — everything’s there!",
+    "home": "Back to home page",
+    "code": "404"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "text": "An unexpected error occurred while loading the page. Please try again or give us a call.",
+    "retry": "Try again",
+    "home": "Home page"
+  },
+  "a11y": {
+    "skipToContent": "Skip to main content"
   }
 }

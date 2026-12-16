@@ -87,6 +87,7 @@ export async function POST(request: Request) {
         }),
         execute: async (input) => {
           if (!isValidUzPhone(input.phone)) {
+            // "90 123 45 67" ham qabul qilinadi — createLead uni +998 ko'rinishiga keltiradi
             return { ok: false, error: "Invalid phone number. Ask the parent for a valid +998 XX XXX XX XX number." };
           }
           try {

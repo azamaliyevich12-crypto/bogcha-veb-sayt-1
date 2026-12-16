@@ -16,7 +16,7 @@ export function SectionHeading({
 }) {
   return (
     <Reveal className={cn("max-w-2xl", align === "center" && "mx-auto text-center", className)}>
-      <p className="inline-flex items-center gap-2 rounded-full bg-sun-100 px-4 py-1.5 font-display text-sm font-extrabold text-sun-600">
+      <p className="inline-flex items-center gap-2 rounded-full bg-sun-100 px-4 py-1.5 font-display text-sm font-extrabold text-sun-700">
         <span aria-hidden>★</span>
         {eyebrow}
       </p>

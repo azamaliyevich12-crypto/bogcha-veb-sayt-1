@@ -146,11 +146,11 @@ export function ChatWidget({ open, pendingPrompt, promptKey, onOpenChange, onEnr
             style={{ transformOrigin: "bottom right" }}
             className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-cream shadow-lift sm:inset-auto sm:right-6 sm:bottom-28 sm:h-[min(640px,calc(100dvh-9rem))] sm:w-[400px] sm:rounded-[28px] sm:ring-1 sm:ring-ink/10"
           >
-            <header className="flex items-center gap-3 bg-teal-700 px-5 py-4 text-white">
+            <div className="flex items-center gap-3 bg-teal-700 px-5 py-4 text-white">
               <Mascot className="size-11 shrink-0 rounded-2xl bg-white/15 p-1" />
               <div className="min-w-0 flex-1">
                 <h2 className="font-display text-lg leading-tight font-black">{t("title")}</h2>
-                <p className="flex items-center gap-1.5 text-sm text-white/80">
+                <p className="flex items-center gap-1.5 text-sm text-white">
                   <span className="size-2 rounded-full bg-[#7CFFB2]" />
                   {t("status")}
                 </p>
@@ -174,7 +174,7 @@ export function ChatWidget({ open, pendingPrompt, promptKey, onOpenChange, onEnr
               >
                 <X className="size-5" />
               </button>
-            </header>
+            </div>
 
             <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-5" aria-live="polite">
               <Bubble role="assistant">{t("greeting")}</Bubble>
@@ -208,7 +208,7 @@ export function ChatWidget({ open, pendingPrompt, promptKey, onOpenChange, onEnr
               <button
                 type="button"
                 onClick={onEnroll}
-                className="mb-2.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-sun-100 px-3 py-1.5 text-xs font-extrabold text-sun-600 hover:bg-sun/25"
+                className="mb-2.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-sun-100 px-3 py-1.5 text-xs font-extrabold text-sun-700 hover:bg-sun/25"
               >
                 <ClipboardList className="size-3.5" />
                 {tn("enroll")}

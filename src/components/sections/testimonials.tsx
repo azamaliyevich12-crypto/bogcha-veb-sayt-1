@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { SectionHeading } from "../ui/section-heading";
 import { Reveal } from "../ui/reveal";
 
-const avatarTones = ["bg-sun-100 text-sun-600", "bg-teal-100 text-teal-700", "bg-sky-100 text-sky", "bg-berry-100 text-berry"];
+const avatarTones = ["bg-sun-100 text-sun-700", "bg-teal-100 text-teal-700", "bg-sky-100 text-sky-700", "bg-berry-100 text-berry-700"];
 
 export function Testimonials({ items }: { items: SiteData["testimonials"] }) {
   const t = useTranslations("testimonials");
@@ -49,7 +49,7 @@ export function Testimonials({ items }: { items: SiteData["testimonials"] }) {
                 transition={{ duration: 0.4 }}
                 aria-live="polite"
               >
-                <div className="flex gap-1" aria-label={`${item.rating}/5`}>
+                <div className="flex gap-1" role="img" aria-label={`${item.rating}/5`}>
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Star
                       key={i}

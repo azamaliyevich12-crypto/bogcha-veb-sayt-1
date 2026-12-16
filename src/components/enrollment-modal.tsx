@@ -162,7 +162,7 @@ export function EnrollmentModal({ open, initialType = "ENROLLMENT", initialGroup
             ) : (
               <form onSubmit={handleSubmit(onSubmit)} noValidate className="p-6 sm:p-9">
                 <div className="flex items-center gap-3 pr-10">
-                  <span className="grid size-12 place-items-center rounded-2xl bg-sun-100 text-sun-600">
+                  <span className="grid size-12 place-items-center rounded-2xl bg-sun-100 text-sun-700">
                     <Sparkles className="size-6" />
                   </span>
                   <div>
@@ -326,7 +326,7 @@ export function EnrollmentModal({ open, initialType = "ENROLLMENT", initialGroup
                 />
 
                 {serverError && (
-                  <p role="alert" className="mt-5 rounded-2xl bg-berry-100 px-4 py-3 text-sm font-semibold text-[#B4234A]">
+                  <p role="alert" className="mt-5 rounded-2xl bg-berry-100 px-4 py-3 text-sm font-semibold text-berry-700">
                     {serverError}
                   </p>
                 )}
@@ -388,7 +388,7 @@ function Field({
           id={messageId}
           className={cn(
             "mt-1.5 text-sm font-medium",
-            error ? "text-[#B4234A]" : hintTone === "warn" ? "text-sun-600" : "text-teal-700",
+            error ? "text-berry-700" : hintTone === "warn" ? "text-sun-700" : "text-teal-700",
           )}
         >
           {message}
@@ -416,7 +416,7 @@ function Success({ ticket, onClose, titleId }: { ticket: string; onClose: () => 
       <p className="mt-3 max-w-sm text-muted">{t("successText")}</p>
       <div className="mt-7 rounded-3xl bg-white px-8 py-5 shadow-soft ring-1 ring-ink/5">
         <p className="text-sm font-semibold text-muted">{t("ticket")}</p>
-        <p className="font-display text-4xl font-black tracking-wide text-sun-600" aria-live="polite">
+        <p className="font-display text-4xl font-black tracking-wide text-sun-700" aria-live="polite">
           #{ticket}
         </p>
       </div>

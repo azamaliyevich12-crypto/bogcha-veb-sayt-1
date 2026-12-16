@@ -4,11 +4,11 @@ import { SectionHeading } from "../ui/section-heading";
 import { Reveal } from "../ui/reveal";
 
 const items = [
-  { key: "safety", icon: ShieldCheck, tone: "bg-sky-100 text-sky" },
+  { key: "safety", icon: ShieldCheck, tone: "bg-sky-100 text-sky-700" },
   { key: "food", icon: Apple, tone: "bg-teal-100 text-teal-700" },
-  { key: "teachers", icon: GraduationCap, tone: "bg-sun-100 text-sun-600" },
-  { key: "small", icon: Users, tone: "bg-berry-100 text-berry" },
-  { key: "english", icon: Laptop, tone: "bg-sky-100 text-sky" },
+  { key: "teachers", icon: GraduationCap, tone: "bg-sun-100 text-sun-700" },
+  { key: "small", icon: Users, tone: "bg-berry-100 text-berry-700" },
+  { key: "english", icon: Laptop, tone: "bg-sky-100 text-sky-700" },
   { key: "care", icon: HeartHandshake, tone: "bg-teal-100 text-teal-700" },
 ] as const;
 

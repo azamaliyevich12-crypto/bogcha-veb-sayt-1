@@ -9,6 +9,9 @@ Talablar: [PRD](./bolalar-bog-chasi-veb-sayti-va-ai-maslahatchi-prd.md) (1-bosqi
 - **Bosh sahifa** — Hero, Afzalliklar, Yosh guruhlari (interaktiv tablar), Kun tartibi va haftalik menyu, Narxlar, Galereya (lightbox), Ota-onalar fikrlari (karusel), FAQ (akkordeon), xarita bilan Footer.
 - **Onlayn ariza** — modal oyna, validatsiya (Zod + React Hook Form), `+998` telefon maskasi, tug‘ilgan sanaga qarab guruhni avtomatik tanlash. Har bir arizaga `SK-1001` ko‘rinishidagi raqam beriladi.
 - **AI maslahatchi** — o‘ng pastki burchakdagi chat. Javoblar bazadagi ma’lumotlar asosida, savol berilgan tilda qaytadi. Ota-ona so‘rasa, chatning o‘zida ariza yaratadi (tool calling).
+- **SEO** — `sitemap.xml` (hreflang bilan), `robots.txt`, har bir til uchun canonical va alternate havolalar, ijtimoiy tarmoqlar uchun tilga mos OG rasm (`/uz/opengraph-image`), schema.org `ChildCare` va `FAQPage` JSON-LD, manifest va ikonkalar.
+- **Xato sahifalari** — 3 tilli 404 va xato sahifalari.
+- **Kirish qulayligi va xavfsizlik** — axe (WCAG 2.1 AA) bo‘yicha tekshirilgan ranglar va ARIA, “Asosiy kontentga o‘tish” havolasi, xavfsizlik HTTP sarlavhalari.
 - **Keyingi bosqichlarga tayyor** — Telegram'ga bildirishnoma va webhook, ochiq `GET /api/public/info` API, suhbatlar tarixi bazada saqlanadi.
 
 ## Texnologiyalar
@@ -27,6 +30,8 @@ npm run db:seed             # 3 tildagi namunaviy ma'lumotlar
 npm run dev                 # http://localhost:3000
 ```
 
+Testlar: `npm test` (Vitest: unit, API va komponent testlari). Barcha tekshiruvlar birga: `npm run check` (lint + TypeScript + testlar).
+
 Production: `npm run build && npm start`. Serverda migratsiyalar uchun `npm run db:deploy` ishlatiladi.
 
 ### Muhit o‘zgaruvchilari (`.env`)
@@ -34,6 +39,7 @@ Production: `npm run build && npm start`. Serverda migratsiyalar uchun `npm run 
 | O‘zgaruvchi | Tavsif |
 | --- | --- |
 | `DATABASE_URL` | PostgreSQL ulanish manzili (majburiy) |
+| `NEXT_PUBLIC_SITE_URL` | Saytning ochiq manzili, masalan `https://smartkids.uz` (sitemap, canonical va OG rasm uchun) |
 | `OPENAI_API_KEY` | AI maslahatchi uchun. Bo‘sh bo‘lsa, chat bilimlar bazasidan oddiy qidiruv orqali javob beradi (chat ichida ariza yaratish faqat AI bilan ishlaydi) |
 | `OPENAI_MODEL` | Standart qiymat: `gpt-4o-mini` |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ADMIN_CHAT_ID` | Yangi ariza tushganda adminga Telegram xabari (ixtiyoriy) |
@@ -62,6 +68,7 @@ src/
   lib/                 ma'lumotlar qatlami, validatsiya, AI bilimlar bazasi
   messages/            uz.json, ru.json, en.json
   proxy.ts             tilga yo'naltirish
+tests/                 Vitest: unit/, api/, components/
 ```
 
 Bog‘cha ma’lumotlari kodga yozilmagan, ular bazadan o‘qiladi. Sahifa ma’lumotlari bir necha daqiqa keshlanadi (`site-data` tegi). Kelajakdagi admin panel o‘zgartirish kiritgach, `revalidateTag("site-data")` chaqirsa kifoya.
@@ -70,6 +77,7 @@ Bog‘cha ma’lumotlari kodga yozilmagan, ular bazadan o‘qiladi. Sahifa ma’
 
 Seed'dagi quyidagi ma’lumotlar **namuna**, ularni bog‘changizning haqiqiy ma’lumotlari bilan almashtiring:
 
+- `.env` dagi `NEXT_PUBLIC_SITE_URL` ni haqiqiy domen bilan almashtiring;
 - telefon raqamlari, email, manzil, xarita koordinatalari, Telegram/Instagram havolalari (`SiteSettings`);
 - narxlar, bo‘sh o‘rinlar, chegirmalar va savol-javoblar;
 - ota-onalar fikrlari — faqat haqiqiy ota-onalarning roziligi bilan olingan fikrlarni joylang;

@@ -13,10 +13,10 @@ import { useUi } from "../ui-provider";
 
 const icons = [Baby, Blocks, Puzzle, GraduationCap];
 const tones = [
-  { bg: "bg-berry-100", fg: "text-berry", bar: "bg-berry" },
-  { bg: "bg-sky-100", fg: "text-sky", bar: "bg-sky" },
+  { bg: "bg-berry-100", fg: "text-berry-700", bar: "bg-berry" },
+  { bg: "bg-sky-100", fg: "text-sky-700", bar: "bg-sky" },
   { bg: "bg-teal-100", fg: "text-teal-700", bar: "bg-teal" },
-  { bg: "bg-sun-100", fg: "text-sun-600", bar: "bg-sun" },
+  { bg: "bg-sun-100", fg: "text-sun-700", bar: "bg-sun" },
 ];
 
 /** Yosh guruhlari — interaktiv tablar */
@@ -48,7 +48,7 @@ export function Programs({ groups }: { groups: GroupView[] }) {
                   role="tab"
                   id={`tab-${g.slug}`}
                   aria-selected={selected}
-                  aria-controls={`panel-${g.slug}`}
+                  aria-controls={selected ? `panel-${g.slug}` : undefined}
                   onClick={() => setActiveId(g.id)}
                   className={cn(
                     "relative flex cursor-pointer flex-col items-center gap-2 rounded-[var(--radius-card)] p-4 text-center transition-all duration-300",

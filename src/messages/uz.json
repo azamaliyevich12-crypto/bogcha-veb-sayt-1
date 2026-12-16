@@ -214,5 +214,20 @@
     "error": "Kechirasiz, javob olishda xatolik yuz berdi. Qayta urinib ko‘ring.",
     "disclaimer": "AI javoblari bog‘cha ma’lumotlariga asoslanadi. Aniq ma’lumot uchun administratorga qo‘ng‘iroq qiling.",
     "reset": "Yangi suhbat"
+  },
+  "notFound": {
+    "title": "Sahifa topilmadi",
+    "text": "Kechirasiz, bu sahifa mavjud emas yoki ko‘chirilgan. Bosh sahifaga qayting — u yerda hamma narsa bor!",
+    "home": "Bosh sahifaga qaytish",
+    "code": "404"
+  },
+  "error": {
+    "title": "Nimadir xato ketdi",
+    "text": "Sahifani yuklashda kutilmagan xatolik yuz berdi. Qayta urinib ko‘ring yoki bizga qo‘ng‘iroq qiling.",
+    "retry": "Qayta urinish",
+    "home": "Bosh sahifa"
+  },
+  "a11y": {
+    "skipToContent": "Asosiy kontentga o‘tish"
   }
 }

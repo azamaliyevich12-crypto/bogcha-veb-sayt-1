@@ -69,7 +69,7 @@ export function Gallery({ items }: { items: SiteData["gallery"] }) {
               >
                 <Image
                   src={item.imageUrl}
-                  alt={item.title}
+                  alt=""
                   fill
                   unoptimized={item.imageUrl.endsWith(".svg")}
                   sizes="(min-width: 640px) 50vw, 100vw"

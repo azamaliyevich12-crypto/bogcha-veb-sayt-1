@@ -53,7 +53,7 @@ export function Faq({ items }: { items: SiteData["faq"] }) {
                       <span
                         className={cn(
                           "grid size-9 shrink-0 place-items-center rounded-full transition-all duration-300",
-                          expanded ? "rotate-45 bg-sun text-ink" : "bg-sun-100 text-sun-600",
+                          expanded ? "rotate-45 bg-sun text-ink" : "bg-sun-100 text-sun-700",
                         )}
                       >
                         <Plus className="size-5" strokeWidth={3} />

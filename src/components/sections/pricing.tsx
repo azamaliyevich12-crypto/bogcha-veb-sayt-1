@@ -57,7 +57,7 @@ export function Pricing({ groups }: { groups: GroupView[] }) {
                   <p
                     className={cn(
                       "mt-5 text-sm font-bold",
-                      g.availableSpots > 0 ? (g.availableSpots <= 2 ? "text-berry" : "text-teal-700") : "text-muted",
+                      g.availableSpots > 0 ? (g.availableSpots <= 2 ? "text-berry-700" : "text-teal-700") : "text-muted",
                     )}
                   >
                     {t("spotsLeft", { count: g.availableSpots })}
