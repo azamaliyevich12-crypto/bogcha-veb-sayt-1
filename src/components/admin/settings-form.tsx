@@ -8,7 +8,7 @@ import { useAdminForm } from "./use-form";
 import { Btn, Field, FormError, TextInput, TriField, useFieldError } from "./ui";
 
 
-const TRI = ["address", "landmark", "about", "workingHours", "extraInfo"] as const;
+const TRI = ["address", "landmark", "about", "description", "workingHours", "extraInfo"] as const;
 const SINGLE = ["name", "phonePrimary", "phoneSecondary", "email", "telegramUrl", "instagramUrl", "latitude", "longitude"] as const;
 
 export function SettingsForm({ initial }: { initial: SettingsValues }) {
@@ -36,7 +36,10 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
     <form onSubmit={onSubmit} noValidate className="space-y-6">
       <Section title={t("settings.general")}>
         {single("name")}
-        <TriField label={t("settings.about")} name="about" values={form.values} onChange={form.set} errors={form.fields} multiline optional />
+        <TriField label={t("settings.about")} name="about" values={form.values} onChange={form.set} errors={form.fields} multiline rows={2} optional />
+        <p className="-mt-2 text-xs text-muted">{t("settings.aboutHint")}</p>
+        <TriField label={t("settings.description")} name="description" values={form.values} onChange={form.set} errors={form.fields} multiline rows={6} optional />
+        <p className="-mt-2 text-xs text-muted">{t("settings.descriptionHint")}</p>
       </Section>
 
       <Section title={t("settings.contacts")}>

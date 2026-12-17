@@ -53,6 +53,7 @@ export async function getSiteData(locale: Locale) {
       address: pick(settings, "address", locale),
       landmark: pick(settings, "landmark", locale) || null,
       about: pick(settings, "about", locale) || null,
+      description: pick(settings, "description", locale) || null,
       workingHours: pick(settings, "workingHours", locale),
       latitude: settings.latitude,
       longitude: settings.longitude,

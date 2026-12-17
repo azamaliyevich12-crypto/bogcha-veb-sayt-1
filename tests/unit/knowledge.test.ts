@@ -82,6 +82,12 @@ describe("buildSystemPrompt", () => {
     expect(prompt).toContain("10% sibling discount");
   });
 
+  it("admin kiritgan mo'ljal va to'liq tavsifni beradi, bo'sh maydonlarni qo'shmaydi", () => {
+    expect(prompt).toContain("Landmark: Metro bekati yonida");
+    expect(prompt).toContain("Description: Работаем с 2015 года, методика Монтессори");
+    expect(prompt).not.toContain("About:");
+  });
+
   it("uchala tildagi savol-javoblarni beradi va sayt tilini ko'rsatadi", () => {
     expect(prompt).toContain("Какие документы нужны для поступления?");
     expect(prompt).toContain("What documents are required?");

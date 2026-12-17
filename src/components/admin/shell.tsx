@@ -111,7 +111,16 @@ export function AdminShell({
 
       <nav aria-label="Admin" className="flex-1 overflow-y-auto">
         <ul className="space-y-1">{MAIN.map(link)}</ul>
-        <p className="mt-6 mb-2 px-3 text-xs font-bold tracking-wider text-white/45 uppercase">{t("nav.kindergartenInfo")}</p>
+        <Link
+          href="/admin/kindergarten-info"
+          aria-current={pathname === "/admin/kindergarten-info" ? "page" : undefined}
+          className={cn(
+            "mt-6 mb-2 block rounded-lg px-3 py-1 text-xs font-bold tracking-wider uppercase transition",
+            pathname === "/admin/kindergarten-info" ? "bg-white/15 text-white" : "text-white/45 hover:text-white/80",
+          )}
+        >
+          {t("nav.kindergartenInfo")}
+        </Link>
         <ul className="space-y-1">{CMS.map(link)}</ul>
       </nav>
 

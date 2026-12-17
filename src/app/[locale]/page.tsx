@@ -30,7 +30,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <Navbar name={data.settings.name} />
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
-        <Features />
+        <Features about={data.settings.about} description={data.settings.description} />
         <Programs groups={data.groups} />
         <ScheduleMenu schedule={data.schedule} menu={data.menu} />
         <Pricing groups={data.groups} />

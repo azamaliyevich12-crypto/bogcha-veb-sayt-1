@@ -12,12 +12,18 @@ const items = [
   { key: "care", icon: HeartHandshake, tone: "bg-teal-100 text-teal-700" },
 ] as const;
 
-export function Features() {
+/** `about` va `description` — admin paneldagi qisqa va to'liq tavsif; bo'sh bo'lsa standart matn */
+export function Features({ about, description }: { about?: string | null; description?: string | null }) {
   const t = useTranslations("features");
   return (
     <section id="about" className="section-y">
       <div className="container-x">
-        <SectionHeading eyebrow={t("eyebrow")} title={t("title")} subtitle={t("subtitle")} />
+        <SectionHeading eyebrow={t("eyebrow")} title={t("title")} subtitle={about ?? t("subtitle")} />
+        {description && (
+          <Reveal className="mx-auto mt-6 max-w-3xl">
+            <p className="text-center leading-relaxed whitespace-pre-line text-muted">{description}</p>
+          </Reveal>
+        )}
         <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {items.map(({ key, icon: Icon, tone }, i) => (
             <Reveal key={key} delay={(i % 3) * 0.08}>

@@ -246,7 +246,10 @@
     "longitude": "Uzunlik",
     "mapHint": "Joyni Google yoki Yandex xaritada oçing va koordinatalardan nusxa oling (masalan, 41.3649, 69.2869).",
     "extraInfo": "Qóşimça ma’lumot (çegirmalar, qoidalar…)",
-    "extraInfoHint": "AI ota-onalarga javob berişda şu matndan foydalanadi."
+    "extraInfoHint": "AI ota-onalarga javob berişda şu matndan foydalanadi.",
+    "aboutHint": "1–2 gap. Saytdagi “Biz haqimizda” bólimi sarlavhasi ostida çiqadi.",
+    "description": "Tóliq tavsif",
+    "descriptionHint": "Boǵça haqida batafsil: tarix, yondaşuv, jamoa. Saytda va AI javoblarida işlatiladi."
   },
   "groups": {
     "title": "Guruhlar va narxlar",

@@ -96,7 +96,7 @@ ENROLLMENT AND TOURS (lead capture)
 
 KINDERGARTEN DATA
 Name: ${s.name}
-Address: ${s.addressUz} | ${s.addressRu} | ${s.addressEn}${trilingual("Landmark", s.landmarkUz, s.landmarkRu, s.landmarkEn)}${trilingual("About", s.aboutUz, s.aboutRu, s.aboutEn)}
+Address: ${s.addressUz} | ${s.addressRu} | ${s.addressEn}${trilingual("Landmark", s.landmarkUz, s.landmarkRu, s.landmarkEn)}${trilingual("About", s.aboutUz, s.aboutRu, s.aboutEn)}${trilingual("Description", s.descriptionUz, s.descriptionRu, s.descriptionEn)}
 Phone: ${s.phonePrimary}${s.phoneSecondary ? `, ${s.phoneSecondary}` : ""}${s.email ? `\nEmail: ${s.email}` : ""}
 Working hours: ${s.workingHoursEn}
 Telegram: ${s.telegramUrl ?? "-"} | Instagram: ${s.instagramUrl ?? "-"}

@@ -61,6 +61,7 @@ describe("admin sxemalari", () => {
       ...tri("address", "Toşkent"),
       ...tri("landmark", ""),
       ...tri("about", ""),
+      ...tri("description", ""),
       ...tri("workingHours", "07:30 – 19:00"),
       ...tri("extraInfo", ""),
       latitude: "41.31",
@@ -72,6 +73,8 @@ describe("admin sxemalari", () => {
     expect(r.phoneSecondary).toBeNull();
     expect(r.email).toBeNull();
     expect(r.landmarkUz).toBeNull();
+    expect(r.descriptionRu).toBeNull();
+    expect(codes(settingsSchema.safeParse({ ...base, aboutEn: "x".repeat(301) }))).toEqual({ aboutEn: "tooLong" });
     expect(r.latitude).toBeCloseTo(41.31);
     expect(codes(settingsSchema.safeParse({ ...base, telegramUrl: "t.me/smartkids", email: "bad" }))).toEqual({ telegramUrl: "url", email: "email" });
   });

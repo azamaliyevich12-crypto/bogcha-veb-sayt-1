@@ -246,7 +246,10 @@
     "longitude": "Longitude",
     "mapHint": "Open the place in Google or Yandex Maps and copy the coordinates (e.g. 41.3649, 69.2869).",
     "extraInfo": "Extra info (discounts, rules…)",
-    "extraInfoHint": "The AI uses this text when answering parents."
+    "extraInfoHint": "The AI uses this text when answering parents.",
+    "aboutHint": "1–2 sentences. Shown under the “About us” heading on the website.",
+    "description": "Full description",
+    "descriptionHint": "More about the kindergarten: history, approach, team. Used on the website and in AI answers."
   },
   "groups": {
     "title": "Groups & fees",
