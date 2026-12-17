@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ageInMonths, suggestGroup } from "@/lib/age";
+import { ageInMonths, parseAgeYears, suggestGroup } from "@/lib/age";
 
 const groups = [
   { id: "early", minAgeMonths: 18, maxAgeMonths: 35 },
@@ -33,5 +33,25 @@ describe("suggestGroup", () => {
   it("mos guruh bo'lmasa undefined qaytaradi", () => {
     expect(suggestGroup(groups, 12)).toBeUndefined();
     expect(suggestGroup(groups, 90)).toBeUndefined();
+  });
+});
+
+describe("parseAgeYears (AI chatdagi yosh matni)", () => {
+  it("turli tillardagi yozuvlarni yilga aylantiradi", () => {
+    expect(parseAgeYears("4")).toBe(4);
+    expect(parseAgeYears("4 yoş")).toBe(4);
+    expect(parseAgeYears("1,5")).toBe(1.5);
+    expect(parseAgeYears("3 года")).toBe(3);
+    expect(parseAgeYears("2.5 years")).toBe(2.5);
+    expect(parseAgeYears("1 yil 6 oy")).toBe(1.5);
+    expect(parseAgeYears("18 oy")).toBe(1.5);
+    expect(parseAgeYears("18 месяцев")).toBe(1.5);
+    expect(parseAgeYears("30 months")).toBe(2.5);
+  });
+
+  it("tushunilmagan yoki real bo'lmagan yosh — null", () => {
+    expect(parseAgeYears("kichkina")).toBeNull();
+    expect(parseAgeYears("0")).toBeNull();
+    expect(parseAgeYears("25 years")).toBeNull();
   });
 });

@@ -25,21 +25,24 @@ async function analyzeWithGemini(lines: ChatLine[], apiKey: string): Promise<Cha
     output: Output.object({ schema: analysisSchema }),
     temperature: 0,
     instructions:
-      "You analyse a chat between a parent and a kindergarten's AI assistant for the kindergarten director. Classify it strictly by the schema. Topics: PRICE fees/discounts, SPOTS available places, MENU food/allergies, DOCUMENTS required papers, ENROLLMENT applying/tours, SCHEDULE daily routine/lessons, LOCATION address/hours, STAFF teachers/safety/medical, OTHER anything else.",
+      "You analyse a chat between a parent and a kindergarten's AI assistant for the kindergarten director. Classify it strictly by the schema. Topics: PRICING fees/discounts, SPOTS available places, MENU food/allergies, DOCUMENTS required papers, ENROLLMENT applying/tours, SCHEDULE daily routine/lessons, LOCATION address/hours, STAFF teachers/safety/medical, OTHER anything else.",
     prompt: transcript,
   });
   return { ...output, openQuestion: output.openQuestion?.trim() || null };
 }
 
-/** Bitta suhbatni tahlil qilib, natijani bazaga yozadi. Hech qachon xato tashlamaydi. */
-export async function analyzeChatSession(sessionId: string): Promise<void> {
+/**
+ * Bitta suhbatni tahlil qilib, natijani bazaga yozadi va qaytaradi.
+ * Suhbat topilmasa yoki ota-ona hali yozmagan bo'lsa — null. Hech qachon xato tashlamaydi.
+ */
+export async function analyzeChatSession(sessionId: string): Promise<ChatAnalysis | null> {
   try {
     const messages = await prisma.chatMessage.findMany({
       where: { sessionId },
       orderBy: { createdAt: "asc" },
       select: { role: true, content: true },
     });
-    if (!messages.some((m) => m.role === "USER")) return;
+    if (!messages.some((m) => m.role === "USER")) return null;
     const lines = messages.filter((m): m is ChatLine => m.role === "USER" || m.role === "ASSISTANT");
 
     let result = analyzeHeuristic(lines);
@@ -55,8 +58,10 @@ export async function analyzeChatSession(sessionId: string): Promise<void> {
       where: { id: sessionId },
       data: { ...result, analyzedAt: new Date() },
     });
+    return result;
   } catch (err) {
     console.error("Suhbat tahlil qilinmadi:", err);
+    return null;
   }
 }
 

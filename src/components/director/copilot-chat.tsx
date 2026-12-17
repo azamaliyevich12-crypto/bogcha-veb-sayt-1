@@ -30,7 +30,7 @@ export function CopilotChat({ aiEnabled }: { aiEnabled: boolean }) {
     setLoading(true);
     setError(false);
     try {
-      const res = await fetch("/api/director/copilot", {
+      const res = await fetch("/api/director/assistant", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: history.slice(-12) }),

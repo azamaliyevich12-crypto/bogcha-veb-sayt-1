@@ -90,6 +90,11 @@ export function ChatWidget({ open, pendingPrompt, promptKey, onOpenChange, onEnr
             messages: history.slice(-30).map(({ role, content }) => ({ role, content })),
           }),
         });
+        // Limit (Gemini PRD 6): texnik kod emas, tushunarli xabar
+        if (res.status === 429) {
+          update(() => t("busy"));
+          return;
+        }
         if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
         const sid = res.headers.get("X-Chat-Session-Id");
         if (sid) setSessionId(sid);

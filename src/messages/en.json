@@ -215,6 +215,7 @@
       "Are there available spots?"
     ],
     "error": "Sorry, something went wrong. Please try again.",
+    "busy": "Our AI assistant is busy right now. Please try again in a moment or contact us by phone.",
     "disclaimer": "AI answers are based on our kindergarten’s information. Call the administrator for confirmed details.",
     "reset": "New chat"
   },

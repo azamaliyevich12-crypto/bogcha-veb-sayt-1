@@ -2,7 +2,9 @@ import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { isStepCount, streamText, tool } from "ai";
 import { after } from "next/server";
 import { z } from "zod";
-import { buildSystemPrompt, detectLangStrict, fallbackAnswer, getKnowledge } from "@/lib/knowledge";
+import { parseAgeYears } from "@/lib/age";
+import { safeTextStream } from "@/lib/ai-stream";
+import { AI_BUSY_REPLY, buildSystemPrompt, detectLangStrict, fallbackAnswer, getKnowledge } from "@/lib/knowledge";
 import { analyzeChatSession } from "@/lib/director/chat-analysis-server";
 import { createLead } from "@/lib/leads";
 import { toLang, type Lang } from "@/lib/locale";
@@ -24,14 +26,16 @@ const bodySchema = z.object({
 });
 
 const SESSION_HEADER = "X-Chat-Session-Id";
+/** Gemini PRD 6: bitta IP dan daqiqasiga ko'pi bilan 10 ta xabar (tekin limitga tushmaslik uchun) */
+const CHAT_RATE_LIMIT = 10;
 
 /**
  * POST /api/chat — AI maslahatchi.
  * Javob oddiy matn oqimi (streaming) ko'rinishida qaytadi, sessiya ID esa X-Chat-Session-Id sarlavhasida.
  */
 export async function POST(request: Request) {
-  if (!rateLimit(`chat:${clientIp(request)}`, 20, 60_000)) {
-    return new Response("Too many requests", { status: 429 });
+  if (!rateLimit(`chat:${clientIp(request)}`, CHAT_RATE_LIMIT, 60_000)) {
+    return new Response("Too many requests", { status: 429, headers: { "Retry-After": "60" } });
   }
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
@@ -89,36 +93,43 @@ export async function POST(request: Request) {
     maxOutputTokens: 600,
     stopWhen: isStepCount(4),
     tools: {
-      createLead: tool({
+      // Gemini PRD 3.2: chat ichida ro'yxatga olish
+      create_lead: tool({
         description:
-          "Save an enrollment application or a free tour booking for the kindergarten. Call ONLY after the parent has confirmed all details.",
+          "Save an enrollment application (or a free tour booking) for the kindergarten. Call ONLY after the parent has confirmed all details. Returns the application ID (#SK-xxxx).",
         inputSchema: z.object({
-          type: z.enum(["ENROLLMENT", "TOUR"]).describe("ENROLLMENT to apply for a place, TOUR to book a free visit"),
           childFullName: z.string().min(3).describe("Child's first and last name (required)"),
           phone: z.string().describe("Parent's phone number, Uzbek format, e.g. +998 90 123 45 67 (required)"),
           address: z.string().min(3).describe("Home address: district, mahalla or street (required)"),
-          childAgeYears: z.number().min(1).max(8).describe("Child's age in years, e.g. 1.5 or 4 (required)"),
+          childAge: z.string().min(1).max(40).describe('Child\'s age as the parent said it, e.g. "4", "1.5 years", "18 months" (required)'),
+          preferredLanguage: z.enum(["UZ", "RU", "EN"]).describe("Language the parent is writing in"),
+          type: z
+            .enum(["ENROLLMENT", "TOUR"])
+            .optional()
+            .describe("ENROLLMENT (default) to apply for a place, TOUR to book a free visit"),
           parentName: z.string().optional().describe("Optional parent's name"),
           telegramUsername: z.string().optional().describe("Optional Telegram username"),
           notes: z.string().max(500).optional().describe("Optional notes: allergies, preferred tour time, etc."),
-          language: z.enum(["UZ", "RU", "EN"]).describe("Language the parent is writing in"),
         }),
         execute: async (input) => {
           if (!isValidUzPhone(input.phone)) {
             // "90 123 45 67" ham qabul qilinadi — createLead uni +998 ko'rinishiga keltiradi
             return { ok: false, error: "Invalid phone number. Ask the parent for a valid +998 XX XXX XX XX number." };
           }
+          const ageYears = parseAgeYears(input.childAge);
+          // Yosh tushunilmasa ham ariza yo'qolmaydi: asl matn izohga yoziladi
+          const notes = [input.notes, ageYears == null ? `Yoşi: ${input.childAge}` : null].filter(Boolean).join("\n");
           try {
             const lead = await createLead({
-              type: input.type,
+              type: input.type ?? "ENROLLMENT",
               childFullName: input.childFullName,
               phone: input.phone,
               address: input.address,
               parentName: input.parentName,
               telegramUsername: input.telegramUsername,
-              childAge: input.childAgeYears,
-              notes: input.notes,
-              preferredLanguage: input.language,
+              childAge: ageYears,
+              notes: notes || undefined,
+              preferredLanguage: input.preferredLanguage,
               source: "AI_CHAT",
               chatSessionId: session.id,
             });
@@ -141,8 +152,13 @@ export async function POST(request: Request) {
     onError: ({ error }) => console.error("AI chat xatosi:", error),
   });
 
+  // Gemini xato bersa (429, tarmoq) — ota-onaga tushunarli xabar (Gemini PRD 6)
+  const busy = AI_BUSY_REPLY[messageLang].replace("{phone}", knowledge.settings.phonePrimary);
+  const text = safeTextStream(result.fullStream, busy, (reply, partial) =>
+    saveAnswer(partial.trim() ? `${uzbekReply ? toNewUzbekLatin(partial) : partial}\n\n${reply}` : reply, messageLang),
+  );
   // O'zbekcha javoblar har doim yangi alifboda bo'lishi shart (PRD) — model eski yozuvni ishlatsa ham tuzatamiz
-  const body = uzbekReply ? result.textStream.pipeThrough(newUzbekLatinStream()) : result.textStream;
+  const body = uzbekReply ? text.pipeThrough(newUzbekLatinStream()) : text;
   return new Response(body.pipeThrough(new TextEncoderStream()), {
     headers: { ...headers, "Content-Type": "text/plain; charset=utf-8" },
   });

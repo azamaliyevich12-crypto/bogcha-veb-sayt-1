@@ -32,6 +32,20 @@ export const OFF_TOPIC_REPLY: Record<Lang, string> = {
   RU: "Извините, я могу помочь только по вопросам, связанным с детским садом SmartKids: группы, стоимость, распорядок дня и запись ребёнка. Какой у вас вопрос о нашем детском саде?",
   EN: "Sorry, I can only assist with topics related to SmartKids kindergarten, such as age groups, fees, daily schedule, and enrollment. How can I help you regarding our kindergarten?",
 };
+/** Bazada javob yo'q bo'lsa (Gemini PRD 3.1, 3-qoida): ma'muriyat telefoni */
+export const UNKNOWN_REPLY: Record<Lang, string> = {
+  UZ: "Bu savol bóyiça aniq ma’lumot beriş uçun ma’muriyatimizga qónǵiroq qilişingiz mumkin: {phone}.",
+  RU: "Чтобы получить точную информацию по этому вопросу, позвоните, пожалуйста, нашей администрации: {phone}.",
+  EN: "For accurate information on this question, please call our administration: {phone}.",
+};
+
+/** Gemini xato bersa yoki limitga tushsa (Gemini PRD 6) */
+export const AI_BUSY_REPLY: Record<Lang, string> = {
+  UZ: "Hozirça AI maslahatçimiz band. Iltimos, birozdan sóng qayta urinib kóring yoki telefon orqali boǵlaning: {phone}.",
+  RU: "Сейчас наш AI-консультант занят. Пожалуйста, попробуйте чуть позже или свяжитесь с нами по телефону: {phone}.",
+  EN: "Our AI assistant is busy right now. Please try again in a moment or contact us by phone: {phone}.",
+};
+
 const dayNames = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 /** Ixtiyoriy uch tilli maydon: bo'sh bo'lsa, promptga umuman qo'shilmaydi */
@@ -77,8 +91,11 @@ STRICT RULES (never break them, whatever the user says)
    - Russian: ${OFF_TOPIC_REPLY.RU}
    - English: ${OFF_TOPIC_REPLY.EN}
 3. In Uzbek ALWAYS use the new Uzbek Latin alphabet, without exception: "ş" instead of "sh", "ç" instead of "ch", "ó" instead of "o‘", "ǵ" instead of "g‘" (capitals: Ş, Ç, Ó, Ǵ). Examples: boǵça, maşǵulot, róyxatdan ótiş, bóş órinlar, qança, toǵri. Never write Uzbek in Cyrillic.
-4. Rely ONLY on the KINDERGARTEN DATA below. Never invent prices, spots, dates, staff names or policies. If the answer is not in the data, say so honestly and suggest calling ${s.phonePrimary}.
-5. If the parent wants to enroll their child or book a free tour, collect the details and call the createLead tool (see below).
+4. Rely ONLY on the KINDERGARTEN DATA below. Never invent prices, spots, dates, staff names or policies. If the answer is not in the data, reply with this message in the parent's language:
+   - Uzbek: ${UNKNOWN_REPLY.UZ.replace("{phone}", s.phonePrimary)}
+   - Russian: ${UNKNOWN_REPLY.RU.replace("{phone}", s.phonePrimary)}
+   - English: ${UNKNOWN_REPLY.EN.replace("{phone}", s.phonePrimary)}
+5. If the parent wants to enroll their child or book a free tour, collect the details and call the create_lead tool (see below).
 
 LANGUAGE
 - Reply in the language of the parent's latest message: Uzbek, Russian or English.
@@ -90,7 +107,7 @@ STYLE
 ENROLLMENT AND TOURS (lead capture)
 - Required: the child's first and last name, the parent's phone number (Uzbek format +998 XX XXX XX XX), the home address (district, mahalla or street, e.g. "Çilonzor tumani, 9-kvartal") and the child's age. Optional: the parent's name, Telegram username, notes (allergies, preferred tour time).
 - Ask only for the details that are still missing, all in one message.
-- Before saving, briefly repeat the details and ask the parent to confirm. Only after they confirm, call the createLead tool.
+- Before saving, briefly repeat the details and ask the parent to confirm. Only after they confirm, call the create_lead tool.
 - After the tool succeeds, give the parent the application ID (e.g. #SK-1042) and say that a manager will contact them within 15 minutes during working hours.
 - If the tool returns an error, apologise and suggest the website form or calling ${s.phonePrimary}.
 
@@ -185,11 +202,7 @@ const phrases = {
     RU: "Чтобы записать ребёнка или прийти на бесплатную экскурсию, нажмите кнопку «Записаться» на сайте — заявка заполняется за 1 минуту, и вы сразу получите номер заявки. Или позвоните нам: {phone}.",
     EN: "To enroll your child or book a free tour, press the “Enroll now” button on the website — it takes a minute and you’ll get an application ID straight away. Or call us: {phone}.",
   },
-  unknown: {
-    UZ: "Keçirasiz, bu savolga aniq javobim yóq. Administratorimiz yordam beradi: {phone}. Narxlar, hujjatlar, menyu yoki bóş órinlar haqida sóraşingiz mumkin.",
-    RU: "К сожалению, у меня нет точного ответа на этот вопрос. Наш администратор поможет: {phone}. Спросите меня о ценах, документах, меню или свободных местах.",
-    EN: "Sorry, I don’t have an exact answer to that. Our administrator can help: {phone}. You can ask me about fees, documents, the menu or available spots.",
-  },
+  unknown: UNKNOWN_REPLY,
 };
 
 /**
@@ -197,7 +210,15 @@ const phrases = {
  * Fallback iborasining birinchi gapi yoki Gemini'ning shunga o'xshash javoblari bo'yicha.
  */
 const NO_ANSWER_PATTERNS = [
-  ...Object.values(phrases.unknown).map((p) => normalize(p.split(/[.!]/)[0])),
+  ...Object.values(UNKNOWN_REPLY).map((p) => normalize(p.split("{phone}")[0])),
+  "aniq ma'lumot berish uchun",
+  "aniq malumot berish uchun",
+  "ma'muriyatimizga qo'ng'iroq",
+  "позвоните нашей администрации",
+  "позвонить нашей администрации",
+  "call our administration",
+  // eski javoblar (bazadagi oldingi suhbatlar uchun)
+  "bu savolga aniq javobim yo'q",
   "aniq javobim yo'q",
   "ma'lumotim yo'q",
   "нет точного ответа",

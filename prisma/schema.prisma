@@ -230,7 +230,7 @@ model ChatSession {
   messages     ChatMessage[]
   /// Boshliq paneli: suhbat tahlili (Gemini yoki kalit so'zlar bo'yicha)
   sentiment    ChatSentiment?
-  /// PRICE | SPOTS | MENU | SCHEDULE | LOCATION | DOCUMENTS | ENROLLMENT | STAFF | OTHER
+  /// PRICING | SPOTS | MENU | SCHEDULE | LOCATION | DOCUMENTS | ENROLLMENT | STAFF | OTHER
   topic        String?
   isResolved   Boolean?
   /// AI javob bera olmagan savol (bo'lsa)

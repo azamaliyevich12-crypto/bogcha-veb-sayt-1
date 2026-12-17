@@ -34,6 +34,8 @@ vi.mock("@/lib/prisma", () => ({
 const { POST: login } = await import("@/app/api/admin/auth/login/route");
 const { PATCH: patchCode } = await import("@/app/api/director/codes/[id]/route");
 const { POST: createCode } = await import("@/app/api/director/codes/route");
+const { POST: assistant } = await import("@/app/api/director/assistant/route");
+const { POST: analyzeSession } = await import("@/app/api/ai/analyze-session/route");
 const { createSessionToken, SESSION_COOKIE } = await import("@/lib/admin/session");
 
 const manager = { id: "m1", label: "Menejer", role: "MANAGER" };
@@ -129,5 +131,23 @@ describe("kirish kodlari API", () => {
     expect(res.status).toBe(200);
     expect((await res.json()).code).toMatch(/^[a-zA-Z0-9]{10}$/);
     expect(db.update.mock.calls[0][0].data.codeHash).toBeTruthy();
+  });
+});
+
+describe("Gemini PRD endpointlari: kirish huquqi", () => {
+  const post = (url: string, body: unknown) =>
+    new Request(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+  it("/api/director/assistant — kirmagan 401, oddiy admin 403", async () => {
+    const ask = () => assistant(post("http://localhost/api/director/assistant", { messages: [{ role: "user", content: "Salom" }] }));
+    expect((await ask()).status).toBe(401);
+    await signInAs(manager);
+    expect((await ask()).status).toBe(403);
+  });
+
+  it("/api/ai/analyze-session — faqat kirganlar uchun, so'rov tekshiriladi", async () => {
+    expect((await analyzeSession(post("http://localhost/api/ai/analyze-session", { sessionId: "s1" }))).status).toBe(401);
+    await signInAs(manager);
+    expect((await analyzeSession(post("http://localhost/api/ai/analyze-session", {}))).status).toBe(400);
   });
 });

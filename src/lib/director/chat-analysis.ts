@@ -4,7 +4,7 @@
  */
 import { isNoAnswerReply, normalizeText } from "@/lib/knowledge";
 
-export const TOPICS = ["PRICE", "SPOTS", "MENU", "DOCUMENTS", "ENROLLMENT", "SCHEDULE", "LOCATION", "STAFF", "OTHER"] as const;
+export const TOPICS = ["PRICING", "SPOTS", "MENU", "DOCUMENTS", "ENROLLMENT", "SCHEDULE", "LOCATION", "STAFF", "OTHER"] as const;
 export type Topic = (typeof TOPICS)[number];
 export const SENTIMENTS = ["POSITIVE", "NEUTRAL", "NEGATIVE"] as const;
 export type Sentiment = (typeof SENTIMENTS)[number];
@@ -15,7 +15,7 @@ export type ChatAnalysis = { sentiment: Sentiment; topic: Topic; isResolved: boo
 // Matn normalizeText'dan o'tgan: kichik harf, eski lotin yozuvi ("sh", "o'"), ё → е.
 // Kirill harflari uchun \b ishlamaydi, shuning uchun so'z o'zaklari qidiriladi.
 const TOPIC_PATTERNS: Record<Exclude<Topic, "OTHER">, RegExp> = {
-  PRICE: /(narx|to'?lov|pul|so'm|chegirma|цен|стоим|оплат|плат[аиы]|скидк|сколько стоит|fee|price|cost|pay|discount|tuition)/g,
+  PRICING: /(narx|to'?lov|pul|so'm|chegirma|цен|стоим|оплат|плат[аиы]|скидк|сколько стоит|fee|price|cost|pay|discount|tuition)/g,
   SPOTS: /(bo'sh o'rin|o'rin|joy bor|joy qol|мест[оа]?|свободн|spot|vacanc|availab|places?\b)/g,
   MENU: /(menyu|ovqat|taom|nonushta|tushlik|allergi|меню|питан|кормят|завтрак|обед|аллерг|menu|meal|food|breakfast|lunch|allerg)/g,
   DOCUMENTS: /(hujjat|guvohnoma|tibbiy karta|spravka|документ|справк|свидетельств|медкарт|document|certificate|paperwork)/g,

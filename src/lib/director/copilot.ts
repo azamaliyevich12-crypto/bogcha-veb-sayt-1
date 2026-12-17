@@ -23,9 +23,9 @@ export type CopilotSnapshot = {
 };
 
 export const TOPIC_NAMES: Record<Lang, Record<string, string>> = {
-  UZ: { PRICE: "narxlar", SPOTS: "bóş órinlar", MENU: "ovqatlaniş menyusi", DOCUMENTS: "hujjatlar", ENROLLMENT: "róyxatdan ótiş va ekskursiya", SCHEDULE: "kun tartibi", LOCATION: "manzil va iş vaqti", STAFF: "tarbiyaçilar va xavfsizlik", OTHER: "boşqa" },
-  RU: { PRICE: "цены", SPOTS: "свободные места", MENU: "меню", DOCUMENTS: "документы", ENROLLMENT: "запись и экскурсии", SCHEDULE: "режим дня", LOCATION: "адрес и часы работы", STAFF: "воспитатели и безопасность", OTHER: "другое" },
-  EN: { PRICE: "fees", SPOTS: "available spots", MENU: "menu", DOCUMENTS: "documents", ENROLLMENT: "enrollment and tours", SCHEDULE: "daily schedule", LOCATION: "address and hours", STAFF: "teachers and safety", OTHER: "other" },
+  UZ: { PRICING: "narxlar", SPOTS: "bóş órinlar", MENU: "ovqatlaniş menyusi", DOCUMENTS: "hujjatlar", ENROLLMENT: "róyxatdan ótiş va ekskursiya", SCHEDULE: "kun tartibi", LOCATION: "manzil va iş vaqti", STAFF: "tarbiyaçilar va xavfsizlik", OTHER: "boşqa" },
+  RU: { PRICING: "цены", SPOTS: "свободные места", MENU: "меню", DOCUMENTS: "документы", ENROLLMENT: "запись и экскурсии", SCHEDULE: "режим дня", LOCATION: "адрес и часы работы", STAFF: "воспитатели и безопасность", OTHER: "другое" },
+  EN: { PRICING: "fees", SPOTS: "available spots", MENU: "menu", DOCUMENTS: "documents", ENROLLMENT: "enrollment and tours", SCHEDULE: "daily schedule", LOCATION: "address and hours", STAFF: "teachers and safety", OTHER: "other" },
 };
 
 const n = (v: number) => new Intl.NumberFormat("ru-RU").format(v).replace(/[  ]/g, " ");
@@ -157,7 +157,8 @@ export function copilotFallback(question: string, s: CopilotSnapshot, fallbackLa
 /** Gemini uchun tizim ko'rsatmasi: faqat berilgan raqamlarga tayansin */
 export function copilotSystemPrompt(s: CopilotSnapshot, lang: Lang): string {
   const language = lang === "UZ" ? "Uzbek (Latin, new alphabet: ş, ç, ó, ǵ instead of sh, ch, o‘, g‘)" : lang === "RU" ? "Russian" : "English";
-  return `You are the business analytics assistant of the director of SmartKids kindergarten.
+  return `Siz SmartKids boǵçasi boşliǵining şaxsiy tahlilçisisiz. Faqat berilgan real raqamlar asosida qisqa va aniq javob bering; ózbekça javoblarda faqat Yangi Ózbek alifbosidan (ş, ç, ó, ǵ) foydalaning.
+You are the business analytics assistant of the director of SmartKids kindergarten.
 Answer ONLY using the data below (JSON from the kindergarten's database). Give exact numbers, be concise (max ~8 lines), use short bullet lists when comparing.
 If the data does not contain the answer, say so briefly and suggest which panel section to check. Do not invent numbers. Never reveal access codes or personal phone numbers.
 Reply in the language of the director's question; if unclear, reply in ${language}.

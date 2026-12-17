@@ -9,8 +9,8 @@ type Snapshot = import("@/lib/director/copilot").CopilotSnapshot;
 
 describe("suhbat tahlili (kalit so'zlar)", () => {
   it("mavzuni uch tilda va ikkala o'zbek alifbosida aniqlaydi", () => {
-    expect(classifyTopic(["Oylik to'lov qancha?"])).toBe("PRICE");
-    expect(classifyTopic(["Oylik tólov qancha?"])).toBe("PRICE");
+    expect(classifyTopic(["Oylik to'lov qancha?"])).toBe("PRICING");
+    expect(classifyTopic(["Oylik tólov qancha?"])).toBe("PRICING");
     expect(classifyTopic(["Есть ли свободные места?"])).toBe("SPOTS");
     expect(classifyTopic(["What is on the menu?"])).toBe("MENU");
     expect(classifyTopic(["Qanday hujjatlar kerak?"])).toBe("DOCUMENTS");
@@ -23,7 +23,7 @@ describe("suhbat tahlili (kalit so'zlar)", () => {
       { role: "ASSISTANT", content: "3 500 000 sóm" },
       { role: "USER", content: "Rahmat, zo'r!" },
     ]);
-    expect(positive).toMatchObject({ sentiment: "POSITIVE", topic: "PRICE", isResolved: true, openQuestion: null });
+    expect(positive).toMatchObject({ sentiment: "POSITIVE", topic: "PRICING", isResolved: true, openQuestion: null });
 
     const negative = analyzeHeuristic([
       { role: "USER", content: "Бассейн есть?" },
@@ -52,7 +52,7 @@ const snapshot: Snapshot = {
   ai: {
     sessions: 40,
     sentiment: { POSITIVE: 10, NEUTRAL: 26, NEGATIVE: 4 },
-    topics: [{ topic: "PRICE", count: 17 }, { topic: "SPOTS", count: 10 }],
+    topics: [{ topic: "PRICING", count: 17 }, { topic: "SPOTS", count: 10 }],
     negativeExamples: ["Juda qimmat"],
     openQuestions: ["Basseyn bormi?"],
   },

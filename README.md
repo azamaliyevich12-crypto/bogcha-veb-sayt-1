@@ -9,7 +9,7 @@ Talablar: [PRD v1.3](./bolalar-bog-chasi-veb-sayti-va-ai-maslahatchi-prd.md) (1-
 - **Yangi o‘zbek lotin alifbosi** — saytdagi barcha o‘zbekcha matnlar, seed ma’lumotlar va AI javoblari `ş`, `ç`, `ó`, `ǵ` harflari bilan yoziladi. Konvertor: `src/lib/uz-alphabet.ts` (`toNewUzbekLatin`). AI eski yozuvda javob bersa ham, o‘zbekcha javob oqim davomida avtomatik o‘tkaziladi. Nunito shriftida `ǵ` yo‘q, shuning uchun bu harf Inter shriftidan olinadi.
 - **Bosh sahifa** — Hero, Afzalliklar, Yosh guruhlari (interaktiv tablar), Kun tartibi va haftalik menyu, Narxlar, Galereya (lightbox), Ota-onalar fikrlari (karusel), FAQ (akkordeon), xarita bilan Footer.
 - **Onlayn ariza** — modal oyna, validatsiya (Zod + React Hook Form). Majburiy maydonlar: bolaning ism-familiyasi, telefon (`+998` maskasi), yashash manzili va tug‘ilgan sana; ota-ona ismi, Telegram va izoh ixtiyoriy. Guruh yoshga qarab avtomatik tanlanadi, har bir arizaga `SK-1001` ko‘rinishidagi raqam beriladi.
-- **AI maslahatchi (Google Gemini)** — o‘ng pastki burchakdagi chat. Javoblar faqat bazadagi ma’lumotlar asosida, savol berilgan tilda qaytadi. **Qat’iy mavzu cheklovi:** bog‘chaga aloqasi yo‘q savollarga (kod, matematika, ob-havo va h.k.) PRD’dagi rad javobi qaytariladi. Ota-ona so‘rasa, chatning o‘zida ariza yaratadi (tool calling).
+- **AI maslahatchi (Google Gemini)** — o‘ng pastki burchakdagi chat. Javoblar faqat bazadagi ma’lumotlar asosida, savol berilgan tilda qaytadi. **Qat’iy mavzu cheklovi:** bog‘chaga aloqasi yo‘q savollarga (kod, matematika, ob-havo va h.k.) PRD’dagi rad javobi qaytariladi. Ota-ona so‘rasa, chatning o‘zida ariza yaratadi (`create_lead` tool, `#SK-xxxx` raqami bilan). Bir IP dan daqiqasiga 10 tagacha xabar; Gemini xato bersa yoki limitga tushsa, ota-onaga “AI maslahatçimiz band” xabari va telefon raqami chiqadi ([Gemini PRD](./gemini-ai-ulash-va-o-qitish-prd.md)).
 - **SEO** — `sitemap.xml` (hreflang bilan), `robots.txt`, har bir til uchun canonical va alternate havolalar, ijtimoiy tarmoqlar uchun tilga mos OG rasm (`/uz/opengraph-image`), schema.org `ChildCare` va `FAQPage` JSON-LD, manifest va ikonkalar.
 - **Xato sahifalari** — 3 tilli 404 va xato sahifalari.
 - **Kirish qulayligi va xavfsizlik** — axe (WCAG 2.1 AA) bo‘yicha tekshirilgan ranglar va ARIA, “Asosiy kontentga o‘tish” havolasi, xavfsizlik HTTP sarlavhalari.
@@ -89,14 +89,15 @@ Yaratilgan kod faqat bir marta ko‘rsatiladi — uni egasiga bering.
 | Endpoint | Vazifasi |
 | --- | --- |
 | `POST /api/leads` | Veb-formadan yangi ariza. Javob: `{ "ticketNumber": "SK-1001" }` |
-| `POST /api/chat` | AI maslahatchi. Javob matn oqimi (streaming) ko‘rinishida, sessiya ID `X-Chat-Session-Id` sarlavhasida qaytadi |
+| `POST /api/chat` | AI maslahatchi. Javob matn oqimi (streaming) ko‘rinishida, sessiya ID `X-Chat-Session-Id` sarlavhasida qaytadi. Limit: daqiqasiga 10 ta xabar (429) |
 | `GET /api/public/info?lang=uz\|ru\|en` | Bog‘cha haqidagi barcha faol ma’lumotlar tanlangan tilda |
 | `POST /api/admin/auth/login`, `POST /api/admin/auth/logout` | Admin kirish (`{ "code": "..." }`) va chiqish |
 | `GET /api/admin/leads`, `PATCH /api/admin/leads/[id]`, `GET /api/admin/leads/export` | Arizalar ro‘yxati (filtrlar: `q`, `status`, `lang`, `source`, `due`, `page`), qo‘ng‘iroq natijasi, CSV eksport |
 | `/api/admin/groups`, `/schedule`, `/menu`, `/knowledge` | `GET`, `POST`; `/[id]` uchun `PATCH`, `DELETE` |
 | `GET`, `PUT /api/admin/settings` | Bog‘chaning umumiy ma’lumotlari |
 | `GET`, `POST /api/director/codes`, `PATCH /api/director/codes/[id]` | Kirish kodlari (faqat boshliq) |
-| `POST /api/director/copilot` | Boshliq AI yordamchisi (`{ "messages": [...] }`, matn oqimi) |
+| `POST /api/director/assistant` | Boshliqning AI tahlilchisi (`{ "messages": [...] }`, matn oqimi). Eski manzil `/api/director/copilot` ham ishlaydi |
+| `POST /api/ai/analyze-session` | Suhbatni qayta tahlil qilish (`{ "sessionId" }` → `{ sentiment, topic, unanswered, openQuestion }`), faqat admin/boshliq. Odatda chat javobidan keyin avtomatik ishlaydi |
 | `GET /api/director/report?month=YYYY-MM` | Oylik hisobot, CSV |
 
 Barcha `/api/admin/*` so‘rovlari sessiya talab qiladi (aks holda `401`); `/api/director/*` — boshliq sessiyasi (`401` / `403`).

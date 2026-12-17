@@ -215,6 +215,7 @@
       "Bóş órinlar bormi?"
     ],
     "error": "Keçirasiz, javob olişda xatolik yuz berdi. Qayta urinib kóring.",
+    "busy": "Hozirça AI maslahatçimiz band. Iltimos, birozdan sóng qayta urinib kóring yoki telefon orqali boǵlaning.",
     "disclaimer": "AI javoblari boǵça ma’lumotlariga asoslanadi. Aniq ma’lumot uçun administratorga qónǵiroq qiling.",
     "reset": "Yangi suhbat"
   },

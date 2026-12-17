@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("next/cache", () => ({ cacheLife: vi.fn(), cacheTag: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 
-const { buildSystemPrompt, detectLang, detectLangStrict, fallbackAnswer, OFF_TOPIC_REPLY } = await import("@/lib/knowledge");
+const { buildSystemPrompt, detectLang, detectLangStrict, fallbackAnswer, isNoAnswerReply, OFF_TOPIC_REPLY, UNKNOWN_REPLY } =
+  await import("@/lib/knowledge");
 const { knowledgeFixture } = await import("../support/knowledge-fixture");
 
 describe("detectLang", () => {
@@ -61,6 +62,17 @@ describe("fallbackAnswer (GEMINI_API_KEY bo'lmaganda)", () => {
     const { lang, text } = fallbackAnswer(knowledgeFixture, "Is there a swimming pool for kids?", "EN");
     expect(lang).toBe("EN");
     expect(text).toContain("+998 71 200 00 00");
+    expect(text).toBe(UNKNOWN_REPLY.EN.replace("{phone}", "+998 71 200 00 00"));
+  });
+
+  it("javobsiz javoblar boshliq paneli uchun aniqlanadi (yangi va eski iboralar)", () => {
+    for (const lang of ["UZ", "RU", "EN"] as const) {
+      expect(isNoAnswerReply(UNKNOWN_REPLY[lang].replace("{phone}", "+998 71 200 00 00"))).toBe(true);
+    }
+    // Gemini iborani biroz boshqacha yozsa ham
+    expect(isNoAnswerReply("Bu savol bo'yicha aniq ma'lumot berish uchun ma'muriyatimizga qo'ng'iroq qiling")).toBe(true);
+    expect(isNoAnswerReply("Keçirasiz, bu savolga aniq javobim yóq.")).toBe(true);
+    expect(isNoAnswerReply("Oylik tólov 1 500 000 sóm.")).toBe(false);
   });
 
   it("bog'chaga aloqasi yo'q savollarga PRD'dagi rad javobini qaytaradi", () => {

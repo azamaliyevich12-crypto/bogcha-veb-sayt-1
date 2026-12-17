@@ -23,14 +23,16 @@ vi.mock("@/lib/director/chat-analysis-server", () => ({ analyzeChatSession }));
 // Gemini'ga haqiqiy so'rov yubormaymiz: streamText chaqiruvini ushlab, tayyor javob oqimini qaytaramiz
 const streamText = vi.fn();
 vi.mock("ai", async (importOriginal) => ({ ...(await importOriginal<typeof import("ai")>()), streamText }));
-const fakeStream = (chunks: string[]) => ({
-  textStream: new ReadableStream<string>({
+type Part = { type: string; text?: string; error?: unknown };
+const partsStream = (parts: Part[]) => ({
+  fullStream: new ReadableStream<Part>({
     start(c) {
-      chunks.forEach((x) => c.enqueue(x));
+      parts.forEach((x) => c.enqueue(x));
       c.close();
     },
   }),
 });
+const fakeStream = (chunks: string[]) => partsStream(chunks.map((text) => ({ type: "text-delta", text })));
 
 const { POST } = await import("@/app/api/chat/route");
 
@@ -106,7 +108,9 @@ describe("POST /api/chat (Gemini rejimi)", () => {
     const args = streamText.mock.calls[0][0];
     expect(args.model.modelId).toBe("gemini-2.5-flash");
     expect(args.instructions).toContain("Do NOT answer ANY other topic");
-    expect(Object.keys(args.tools)).toEqual(["createLead"]);
+    expect(Object.keys(args.tools)).toEqual(["create_lead"]);
+    // Bazada javob yo'q bo'lsa — PRD'dagi ma'muriyat telefoni iborasi
+    expect(args.instructions).toContain("Bu savol bóyiça aniq ma’lumot beriş uçun ma’muriyatimizga qónǵiroq qilişingiz mumkin");
   });
 
   it("o'zbekcha javobni yangi alifboga o'tkazib yuboradi", async () => {
@@ -125,21 +129,22 @@ describe("POST /api/chat (Gemini rejimi)", () => {
     streamText.mockReturnValue(fakeStream(["OK"]));
     createLead.mockResolvedValue({ ticketNumber: "SK-1050" });
     await POST(request({ locale: "ru", messages: [{ role: "user", content: "Хочу записать ребёнка" }] }));
-    const { execute } = streamText.mock.calls[0][0].tools.createLead;
+    const { execute } = streamText.mock.calls[0][0].tools.create_lead;
 
+    // Gemini PRD 3.2: childAge — matn, preferredLanguage — UZ | RU | EN
     const input = {
-      type: "ENROLLMENT",
       childFullName: "Амир Каримов",
       phone: "90 123 45 67",
       address: "Чиланзар, 9-квартал",
-      childAgeYears: 4,
-      language: "RU",
+      childAge: "4 года",
+      preferredLanguage: "RU",
     };
     expect(await execute(input, {})).toEqual({ ok: true, ticketNumber: "SK-1050" });
     expect(createLead).toHaveBeenCalledWith(
       expect.objectContaining({
         childFullName: "Амир Каримов",
         address: "Чиланзар, 9-квартал",
+        type: "ENROLLMENT",
         childAge: 4,
         preferredLanguage: "RU",
         source: "AI_CHAT",
@@ -148,5 +153,52 @@ describe("POST /api/chat (Gemini rejimi)", () => {
     );
 
     expect(await execute({ ...input, phone: "123" }, {})).toMatchObject({ ok: false });
+
+    // Yosh tushunilmasa ham ariza saqlanadi, asl matn izohga yoziladi
+    createLead.mockClear();
+    await execute({ ...input, childAge: "kichkina", type: "TOUR" }, {});
+    expect(createLead).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "TOUR", childAge: null, notes: "Yoşi: kichkina" }),
+    );
+  });
+
+  it("Gemini xato bersa (429) — ota-onaga tushunarli xabar, texnik kod emas", async () => {
+    streamText.mockReturnValue(partsStream([{ type: "error", error: new Error("429 Too Many Requests") }]));
+    const res = await POST(request({ locale: "uz", messages: [{ role: "user", content: "Oylik tólov qança?" }] }));
+    const text = await res.text();
+    expect(text).toContain("Hozirça AI maslahatçimiz band");
+    expect(text).toContain(knowledgeFixture.settings.phonePrimary);
+    expect(text).not.toContain("429");
+    // Javob suhbat tarixiga ham yoziladi
+    expect(prisma.chatMessage.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ role: "ASSISTANT", content: expect.stringContaining("band") }),
+    });
+  });
+
+  it("javobning yarmida uzilsa — boshlangan matndan keyin xabar qo'shiladi", async () => {
+    streamText.mockReturnValue(
+      partsStream([{ type: "text-delta", text: "Our fees are" }, { type: "error", error: new Error("network") }]),
+    );
+    const res = await POST(request({ locale: "en", messages: [{ role: "user", content: "What is the monthly fee?" }] }));
+    expect(await res.text()).toMatch(/^Our fees are\n\nOur AI assistant is busy right now/);
+  });
+});
+
+describe("POST /api/chat: limit (Gemini PRD 6)", () => {
+  it("bitta IP dan daqiqasiga 10 ta xabar, 11-si — 429", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "");
+    prisma.chatSession.create.mockResolvedValue({ id: "session-3" });
+    const send = () =>
+      POST(
+        new Request("http://localhost/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-forwarded-for": "10.2.0.1" },
+          body: JSON.stringify({ locale: "uz", messages: [{ role: "user", content: "Salom" }] }),
+        }),
+      );
+    for (let i = 0; i < 10; i++) expect((await send()).status).toBe(200);
+    const blocked = await send();
+    expect(blocked.status).toBe(429);
+    expect(blocked.headers.get("Retry-After")).toBe("60");
   });
 });
