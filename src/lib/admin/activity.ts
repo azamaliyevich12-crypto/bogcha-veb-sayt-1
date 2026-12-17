@@ -7,7 +7,7 @@ import type { AdminUser } from "./session";
 export async function logActivity(
   admin: AdminUser,
   action: string,
-  target?: { entity: string; entityId?: string | null; details?: Prisma.InputJsonValue },
+  target?: { entity?: string; entityId?: string | null; details?: Prisma.InputJsonValue },
 ) {
   try {
     await prisma.adminActivity.create({

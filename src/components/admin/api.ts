@@ -13,8 +13,7 @@ export async function adminFetch<T = unknown>(url: string, init?: { method?: str
     });
     if (res.status === 401) {
       // Bu yordamchi komponent emas (router yo'q): sessiya tugagani uchun sahifani to'liq qayta yuklaymiz
-      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-      window.location.assign("/admin/login");
+      window.location.assign(window.location.pathname.startsWith("/director") ? "/director/login" : "/admin/login");
       return { ok: false, error: "unauthorized" };
     }
     const json = await res.json().catch(() => ({}));

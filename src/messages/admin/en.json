@@ -45,7 +45,7 @@
   "errors": {
     "required": "Please fill in this field",
     "tooLong": "Too long",
-    "tooMany": "Too many items",
+    "tooMany": "Too many requests, please wait",
     "number": "Enter a whole number",
     "min": "Value is too small",
     "max": "Value is too large",
@@ -59,7 +59,11 @@
     "notFound": "The item was not found — it may have been deleted",
     "unauthorized": "Your session has ended. Please log in again.",
     "generic": "Something went wrong. Please try again.",
-    "form": "Please check the highlighted fields"
+    "form": "Please check the highlighted fields",
+    "codeFormat": "Code: at least 6 Latin letters or digits",
+    "codeTaken": "This code is taken, enter another",
+    "selfLock": "You cannot block yourself",
+    "lastDirector": "At least one active director code must remain"
   },
   "login": {
     "title": "Admin panel",
@@ -82,7 +86,8 @@
     "groups": "Groups & fees",
     "menu": "Schedule & menu",
     "aiKnowledge": "AI knowledge",
-    "chats": "AI chats"
+    "chats": "AI chats",
+    "directorPanel": "Director panel"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -183,7 +188,8 @@
       "notes": "Parent's note",
       "callNotes": "Call notes",
       "nextCallAt": "Next call"
-    }
+    },
+    "assignedTo": "Owner: {name}"
   },
   "activity": {
     "login": "logged in",
@@ -213,6 +219,13 @@
     },
     "settings": {
       "update": "edited the general info"
+    },
+    "code": {
+      "create": "added an admin",
+      "update": "edited an access code",
+      "block": "blocked an employee",
+      "unblock": "unblocked an employee",
+      "regenerate": "replaced an access code"
     }
   },
   "cms": {
@@ -334,7 +347,251 @@
     "back": "Back to the dashboard"
   },
   "roles": {
-    "SUPER_ADMIN": "Super admin",
+    "SUPER_ADMIN": "Director (super admin)",
     "MANAGER": "Manager"
+  },
+  "director": {
+    "badge": "Director panel",
+    "nav": {
+      "dashboard": "Executive dashboard",
+      "staff": "Staff ranking",
+      "aiAnalytics": "AI analytics",
+      "finance": "Groups & finance",
+      "report": "Monthly report",
+      "control": "Control",
+      "auditLogs": "Audit log",
+      "accessCodes": "Access codes",
+      "adminPanel": "Go to admin panel"
+    },
+    "login": {
+      "title": "Director sign-in",
+      "subtitle": "Director (super admin) code only",
+      "forbidden": "This is not a director code. Use a regular code to sign in to the admin panel."
+    },
+    "forbidden": {
+      "title": "This section is for the director only",
+      "text": "You are signed in with a regular admin code. The director panel opens only with a super admin code.",
+      "toAdmin": "Back to admin panel",
+      "otherCode": "Sign in with another code"
+    },
+    "period": {
+      "label": "Period",
+      "today": "Today",
+      "week": "This week",
+      "month": "This month",
+      "lastMonth": "Last month",
+      "3months": "3 months",
+      "year": "This year",
+      "custom": "Show range",
+      "from": "From",
+      "to": "To",
+      "apply": "Apply"
+    },
+    "common": {
+      "all": "All",
+      "noData": "No data for this period."
+    },
+    "charts": {
+      "tableView": "Show as table",
+      "month": "Month",
+      "day": "Day"
+    },
+    "dashboard": {
+      "title": "Executive dashboard",
+      "greeting": "Welcome, {name}!",
+      "subtitle": "The kindergarten’s key numbers on one screen.",
+      "monthlyReport": "Monthly report",
+      "vsPrev": "vs previous period",
+      "dynamicsTitle": "Children by month",
+      "dynamicsSubtitle": "Last 12 months: applications, tours and enrolled",
+      "seriesLeads": "Applications",
+      "seriesTours": "Tours",
+      "seriesEnrolled": "Enrolled",
+      "sourcesTitle": "Where applications come from",
+      "languagesTitle": "Parents’ language",
+      "periodNote": "For the selected period",
+      "leadsWord": "applications",
+      "topStaff": "Top staff"
+    },
+    "kpi": {
+      "enrolled": "Children enrolled",
+      "prev": "before: {count}",
+      "leads": "Total applications",
+      "bySource": "site {web} · AI {ai} · Telegram {tg}",
+      "conversion": "Application → enrolled",
+      "conversionHint": "{enrolled} of {total} applications enrolled",
+      "aiUsers": "Parents who used the AI",
+      "forecast": "Expected monthly revenue",
+      "forecastHint": "when full: {potential}"
+    },
+    "alerts": {
+      "title": "Needs attention",
+      "staleNew": "{count} new applications without a call for over 2 hours",
+      "overdue": "{count} follow-up calls overdue",
+      "negative": "{count} parents were unhappy in AI chat (48 hours)"
+    },
+    "staff": {
+      "title": "Staff ranking",
+      "subtitle": "Each admin’s calls, response speed, tours and enrollments. An application belongs to the admin who first recorded a result.",
+      "empty": "No staff yet.",
+      "place": "Place {rank}",
+      "short": "enrolled {enrolled} · calls {called} · response {speed}",
+      "colName": "Employee",
+      "colScore": "Score",
+      "colCalled": "Calls",
+      "colSpeed": "Avg. response",
+      "colSpeedMinutes": "Avg. response (min)",
+      "colTours": "Tours",
+      "colEnrolled": "Enrolled",
+      "colConversion": "Conversion",
+      "colOverdue": "Overdue",
+      "unassignedStale": "{count} new applications have not been picked up for over 2 hours.",
+      "formula": "Score = calls × {called} + tours × {tours} + enrolled × {enrolled} − overdue × {overdue} + speed bonus (≤15 min +10, ≤1 h +5, ≤2 h +2). Overdue: open applications whose follow-up time passed over 2 hours ago.",
+      "activityTitle": "Active days",
+      "activeDays": "Active on {count} days in the period",
+      "actions": "Actions",
+      "overdueTitle": "Overdue applications",
+      "enrolledTitle": "Children enrolled ({count})",
+      "notesTitle": "Call notes"
+    },
+    "codes": {
+      "title": "Access codes",
+      "subtitle": "Add admins, replace codes or block a former employee in one click. A blocked employee loses access immediately.",
+      "add": "New admin",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "name": "Name",
+      "position": "Position",
+      "positionHint": "E.g. Manager, Admissions",
+      "role": "Role",
+      "code": "Access code",
+      "codeHint": "At least 6 Latin letters or digits. Leave empty to generate one automatically.",
+      "newCode": "New code",
+      "newCodeHint": "Fill in only to replace the code.",
+      "active": "Active",
+      "blocked": "Blocked",
+      "you": "You",
+      "lastUsed": "Last sign-in: {date}",
+      "neverUsed": "Never signed in",
+      "leadsCount": "{count} applications",
+      "regenerate": "Replace code",
+      "regenerateConfirm": "Create a new code for {name}? The old code stops working immediately.",
+      "block": "Block",
+      "blockConfirm": "Block {name}? They will lose access immediately.",
+      "unblock": "Unblock",
+      "revealTitle": "Access code for {name}",
+      "revealText": "Copy the code now and give it to the employee in person. For security it is stored encrypted and will not be shown again.",
+      "copy": "Copy",
+      "copied": "Copied"
+    },
+    "finance": {
+      "title": "Groups & finance",
+      "subtitle": "Group occupancy, revenue lost to empty spots and the monthly forecast.",
+      "revenue": "Expected monthly revenue",
+      "revenueHint": "taken spots × monthly fee",
+      "potential": "When full",
+      "potentialHint": "all spots × monthly fee",
+      "lost": "Lost revenue",
+      "lostHint": "{count} empty spots",
+      "fill": "Overall occupancy",
+      "fillHint": "{filled} of {capacity} spots taken",
+      "groupsTitle": "Group occupancy",
+      "editGroups": "Edit groups",
+      "age": "{range} years",
+      "filled": "{filled}/{capacity} — {percent}% full",
+      "fee": "Monthly fee",
+      "spots": "Free spots",
+      "groupRevenue": "Revenue",
+      "groupLost": "Lost",
+      "note": "The forecast uses group data from the admin panel: taken spots = total spots − free spots."
+    },
+    "audit": {
+      "title": "Audit log",
+      "subtitle": "Who changed what and when: applications, prices, free spots, AI knowledge and access codes.",
+      "admin": "Employee",
+      "entity": "Section",
+      "total": "Total: {count}",
+      "notesChanged": "notes updated",
+      "nextCall": "next call: {date}",
+      "spotsDecremented": "free spots −1",
+      "directorLogin": "director panel",
+      "entities": {
+        "lead": "Applications",
+        "group": "Groups",
+        "schedule": "Schedule",
+        "menu": "Menu",
+        "knowledge": "AI knowledge",
+        "settings": "General info",
+        "accessCode": "Access codes",
+        "session": "Sign-in / sign-out"
+      }
+    },
+    "ai": {
+      "title": "AI analytics",
+      "subtitle": "How parents talk to the AI assistant: activity, sentiment, topics and unanswered questions.",
+      "users": "AI conversations",
+      "messages": "Parents’ messages",
+      "converted": "Applications via AI",
+      "convertedHint": "{percent}% of chats",
+      "unanswered": "Unanswered questions",
+      "activityTitle": "Activity",
+      "activitySubtitle": "Parents who asked the AI",
+      "sentimentTitle": "Parents’ sentiment",
+      "sentimentSubtitle": "Every chat is analysed automatically",
+      "pending": "{count} more chats are being analysed",
+      "topicsTitle": "Top topics",
+      "topicsSubtitle": "across {count} chats",
+      "openTitle": "Questions the AI couldn’t answer",
+      "openSubtitle": "Add an answer to the AI knowledge base in one click",
+      "openEmpty": "Every question was answered.",
+      "addAnswer": "Add answer",
+      "conversionsTitle": "Enrolled via AI chat",
+      "conversionsSubtitle": "Left an application in chat: {count}"
+    },
+    "sentiment": {
+      "POSITIVE": "Positive",
+      "POSITIVEHint": "interested, grateful",
+      "NEUTRAL": "Neutral",
+      "NEUTRALHint": "just asked for information",
+      "NEGATIVE": "Negative",
+      "NEGATIVEHint": "unhappy with price, spots or the AI answer"
+    },
+    "topics": {
+      "PRICE": "Monthly fees",
+      "SPOTS": "Available spots",
+      "MENU": "Menu and meals",
+      "DOCUMENTS": "Documents",
+      "ENROLLMENT": "Enrollment and tours",
+      "SCHEDULE": "Schedule and lessons",
+      "LOCATION": "Address and hours",
+      "STAFF": "Teachers and safety",
+      "OTHER": "Other"
+    },
+    "copilot": {
+      "title": "Director’s AI copilot",
+      "subtitle": "Ask in your language — answers use exact numbers from the database (this month and last month).",
+      "modeAi": "Powered by Gemini AI.",
+      "modeFallback": "No Gemini key: answers use built-in calculations.",
+      "example1": "Which admin performed best this month?",
+      "example2": "How did enrollments change compared to last month?",
+      "example3": "What do parents complain about most in the AI chat?",
+      "example4": "Which age group has the most free spots?",
+      "placeholder": "Type your question…",
+      "send": "Send",
+      "you": "You",
+      "assistant": "AI copilot",
+      "thinking": "Calculating…",
+      "error": "Could not get an answer. Please try again."
+    },
+    "report": {
+      "title": "Monthly report",
+      "generated": "Generated: {date} · {name}",
+      "month": "Month",
+      "excel": "Excel (CSV)",
+      "pdf": "PDF / print",
+      "enrolledList": "Children enrolled ({count})",
+      "groupsNow": "Current state"
+    }
   }
 }

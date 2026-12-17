@@ -28,6 +28,15 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         data.status = status;
         details.from = before.status;
         details.to = status;
+        // Boshliq paneli (xodimlar KPI): birinchi qo'ng'iroq, ekskursiya va qabul vaqtlari
+        const now = new Date();
+        if (before.status === "NEW" && !before.firstCalledAt) data.firstCalledAt = now;
+        if (status === "SCHEDULED" && !before.tourScheduledAt) data.tourScheduledAt = now;
+        if (status === "ENROLLED" && !before.enrolledAt) data.enrolledAt = now;
+      }
+      // Arizaga birinchi bo'lib natija yozgan admin uning mas'uli bo'ladi
+      if (!before.assignedAdminId && (data.status || data.callNotes !== undefined)) {
+        data.assignedAdmin = { connect: { id: admin.id } };
       }
       if (callNotes !== undefined && (callNotes || null) !== before.callNotes) {
         data.callNotes = callNotes || null;

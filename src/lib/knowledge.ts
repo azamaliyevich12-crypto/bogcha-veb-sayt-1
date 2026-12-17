@@ -120,7 +120,7 @@ ${faq}`;
 /* ------------------------------------------------------------------ */
 
 // Yangi alifbodagi "bóş órin" ham, eski "bo'sh o'rin" ham bir xil solishtiriladi
-const normalize = (text: string) =>
+export const normalizeText = (text: string) =>
   toLegacyUzbekLatin(text)
     .toLowerCase()
     .replace(/[‘’ʻʼ`´]/g, "'")
@@ -128,6 +128,8 @@ const normalize = (text: string) =>
     .replace(/[^\p{L}\p{N}' ]+/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
+
+const normalize = normalizeText;
 
 const STOP = new Set([
   "the", "and", "for", "you", "your", "are", "what", "how", "is", "do", "can", "there",
@@ -189,6 +191,25 @@ const phrases = {
     EN: "Sorry, I don’t have an exact answer to that. Our administrator can help: {phone}. You can ask me about fees, documents, the menu or available spots.",
   },
 };
+
+/**
+ * AI "javobim yo'q" degan javob berganmi (boshliq paneli: AI javob bera olmagan savollar).
+ * Fallback iborasining birinchi gapi yoki Gemini'ning shunga o'xshash javoblari bo'yicha.
+ */
+const NO_ANSWER_PATTERNS = [
+  ...Object.values(phrases.unknown).map((p) => normalize(p.split(/[.!]/)[0])),
+  "aniq javobim yo'q",
+  "ma'lumotim yo'q",
+  "нет точного ответа",
+  "нет информации",
+  "don't have an exact answer",
+  "don't have information",
+  "don't have that information",
+];
+export function isNoAnswerReply(text: string): boolean {
+  const n = normalize(text);
+  return NO_ANSWER_PATTERNS.some((p) => n.includes(p));
+}
 
 /** Bilimlar bazasidan eng mos javobni topadi. */
 export function fallbackAnswer(k: Knowledge, question: string, siteLang: Lang): { lang: Lang; text: string } {

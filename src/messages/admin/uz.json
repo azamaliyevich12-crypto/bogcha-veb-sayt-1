@@ -45,7 +45,7 @@
   "errors": {
     "required": "Bu maydonni tóldiring",
     "tooLong": "Juda uzun",
-    "tooMany": "Bandlar juda kóp",
+    "tooMany": "Juda kóp sórov, biroz kuting",
     "number": "Butun son kiriting",
     "min": "Qiymat juda kiçik",
     "max": "Qiymat juda katta",
@@ -59,7 +59,11 @@
     "notFound": "Yozuv topilmadi — óçirilgan bólişi mumkin",
     "unauthorized": "Sessiya tugadi. Qaytadan kiring.",
     "generic": "Xatolik yuz berdi. Qayta urinib kóring.",
-    "form": "Belgilangan maydonlarni tekşiring"
+    "form": "Belgilangan maydonlarni tekşiring",
+    "codeFormat": "Kod kamida 6 ta lotin harfi yoki raqamdan iborat bólsin",
+    "codeTaken": "Bu kod band, boşqasini kiriting",
+    "selfLock": "Ózingizni bloklay olmaysiz",
+    "lastDirector": "Kamida bitta faol boşliq kodi qolişi kerak"
   },
   "login": {
     "title": "Admin panel",
@@ -82,7 +86,8 @@
     "groups": "Guruhlar va narxlar",
     "menu": "Kun tartibi va menyu",
     "aiKnowledge": "AI bilimlari",
-    "chats": "AI suhbatlari"
+    "chats": "AI suhbatlari",
+    "directorPanel": "Boşliq paneli"
   },
   "dashboard": {
     "title": "Boşqaruv paneli",
@@ -183,7 +188,8 @@
       "notes": "Ota-onaning izohi",
       "callNotes": "Qónǵiroq izohi",
       "nextCallAt": "Keyingi qónǵiroq"
-    }
+    },
+    "assignedTo": "Mas’ul: {name}"
   },
   "activity": {
     "login": "tizimga kirdi",
@@ -213,6 +219,13 @@
     },
     "settings": {
       "update": "umumiy ma’lumotlarni tahrirladi"
+    },
+    "code": {
+      "create": "yangi admin qóşdi",
+      "update": "kiriş kodi ma’lumotini ózgartirdi",
+      "block": "xodimni blokladi",
+      "unblock": "xodimni blokdan çiqardi",
+      "regenerate": "kiriş kodini almaştirdi"
     }
   },
   "cms": {
@@ -334,7 +347,251 @@
     "back": "Boşqaruv paneliga qaytiş"
   },
   "roles": {
-    "SUPER_ADMIN": "Super admin",
+    "SUPER_ADMIN": "Boşliq (Super admin)",
     "MANAGER": "Menejer"
+  },
+  "director": {
+    "badge": "Boşliq paneli",
+    "nav": {
+      "dashboard": "Boşqaruv markazi",
+      "staff": "Xodimlar reytingi",
+      "aiAnalytics": "AI tahlil markazi",
+      "finance": "Guruhlar va moliya",
+      "report": "Oylik hisobot",
+      "control": "Nazorat",
+      "auditLogs": "Amallar tarixi",
+      "accessCodes": "Kiriş kodlari",
+      "adminPanel": "Admin panelga ótiş"
+    },
+    "login": {
+      "title": "Boşliq paneliga kiriş",
+      "subtitle": "Faqat boşliq (Super admin) kodi bilan",
+      "forbidden": "Bu kod boşliq uçun emas. Oddiy admin kodi bilan admin panelga kiring."
+    },
+    "forbidden": {
+      "title": "Bu bólim faqat boşliq uçun",
+      "text": "Siz oddiy admin kodi bilan kirgansiz. Boşliq paneli faqat Super admin kodi bilan oçiladi.",
+      "toAdmin": "Admin panelga qaytiş",
+      "otherCode": "Boşqa kod bilan kiriş"
+    },
+    "period": {
+      "label": "Davr",
+      "today": "Bugun",
+      "week": "Şu hafta",
+      "month": "Şu oy",
+      "lastMonth": "Ótgan oy",
+      "3months": "3 oy",
+      "year": "Yillik",
+      "custom": "Oraliqni kórsatiş",
+      "from": "Boşlanişi",
+      "to": "Oxiri",
+      "apply": "Qóllaş"
+    },
+    "common": {
+      "all": "Hammasi",
+      "noData": "Bu davr uçun ma’lumot yóq."
+    },
+    "charts": {
+      "tableView": "Jadval kórinişi",
+      "month": "Oy",
+      "day": "Kun"
+    },
+    "dashboard": {
+      "title": "Boşqaruv markazi",
+      "greeting": "Xuş kelibsiz, {name}!",
+      "subtitle": "Boǵçaning eng muhim raqamlari bir ekranda.",
+      "monthlyReport": "Oylik hisobot",
+      "vsPrev": "ótgan davrga nisbatan",
+      "dynamicsTitle": "Oylar bóyiça kelgan bolalar",
+      "dynamicsSubtitle": "Sónggi 12 oy: arizalar, ekskursiyalar va qabul qilinganlar",
+      "seriesLeads": "Arizalar",
+      "seriesTours": "Ekskursiyalar",
+      "seriesEnrolled": "Qabul qilindi",
+      "sourcesTitle": "Arizalar qayerdan keladi",
+      "languagesTitle": "Ota-onalar tili",
+      "periodNote": "Tanlangan davr bóyiça",
+      "leadsWord": "ariza",
+      "topStaff": "Eng yaxşi xodimlar"
+    },
+    "kpi": {
+      "enrolled": "Qabul qilingan bolalar",
+      "prev": "oldin: {count}",
+      "leads": "Jami arizalar",
+      "bySource": "sayt {web} · AI {ai} · Telegram {tg}",
+      "conversion": "Arizadan qabulgaça",
+      "conversionHint": "{total} ta arizadan {enrolled} tasi qabul qilindi",
+      "aiUsers": "AI dan foydalangan ota-onalar",
+      "forecast": "Kutilayotgan oylik daromad",
+      "forecastHint": "tóliq bólsa: {potential}"
+    },
+    "alerts": {
+      "title": "Diqqat talab qiladi",
+      "staleNew": "{count} ta yangi ariza 2 soatdan beri qónǵiroqsiz",
+      "overdue": "{count} ta qayta qónǵiroq muddati ótgan",
+      "negative": "{count} ta ota-ona AI suhbatida norozilik bildirdi (48 soat)"
+    },
+    "staff": {
+      "title": "Xodimlar reytingi",
+      "subtitle": "Har bir admin: qónǵiroqlar, javob tezligi, ekskursiya va qabul natijalari. Ariza unga birinçi bólib natija yozgan adminga biriktiriladi.",
+      "empty": "Hali xodimlar yóq.",
+      "place": "{rank}-órin",
+      "short": "qabul {enrolled} · qónǵiroq {called} · javob {speed}",
+      "colName": "Xodim",
+      "colScore": "Ball",
+      "colCalled": "Qónǵiroqlar",
+      "colSpeed": "Órtaça javob",
+      "colSpeedMinutes": "Órtaça javob (daqiqa)",
+      "colTours": "Ekskursiyalar",
+      "colEnrolled": "Qabul qilindi",
+      "colConversion": "Konversiya",
+      "colOverdue": "Qolib ketgan",
+      "unassignedStale": "{count} ta yangi arizani 2 soatdan beri heç kim olmagan.",
+      "formula": "Ball = qónǵiroq × {called} + ekskursiya × {tours} + qabul × {enrolled} − qolib ketgan × {overdue} + tezlik bonusi (15 daqiqagaça +10, 1 soatgaça +5, 2 soatgaça +2). Qolib ketgan: keyingi qónǵiroq vaqti 2 soatdan oşgan oçiq arizalar.",
+      "activityTitle": "Faol kunlar",
+      "activeDays": "Davrda {count} kun faol işladi",
+      "actions": "Amallar",
+      "overdueTitle": "Qolib ketgan arizalar",
+      "enrolledTitle": "Qabul qildirgan bolalari ({count})",
+      "notesTitle": "Qónǵiroq izohlari"
+    },
+    "codes": {
+      "title": "Kiriş kodlari",
+      "subtitle": "Yangi admin qóşing, kodini almaştiring yoki işdan ketgan xodimni bir bosişda bloklang. Bloklangan xodim tizimdan darhol çiqariladi.",
+      "add": "Yangi admin",
+      "edit": "Tahrirlaş",
+      "save": "Saqlaş",
+      "cancel": "Bekor qiliş",
+      "name": "Ismi",
+      "position": "Lavozimi",
+      "positionHint": "Masalan: Menejer, Qabul bólimi",
+      "role": "Huquqi",
+      "code": "Kiriş kodi",
+      "codeHint": "Kamida 6 ta lotin harfi yoki raqam. Bóş qoldirsangiz, kod avtomatik yaratiladi.",
+      "newCode": "Yangi kod",
+      "newCodeHint": "Faqat kodni almaştirmoqçi bólsangiz tóldiring.",
+      "active": "Faol",
+      "blocked": "Bloklangan",
+      "you": "Siz",
+      "lastUsed": "Oxirgi kiriş: {date}",
+      "neverUsed": "Hali kirmagan",
+      "leadsCount": "{count} ta ariza",
+      "regenerate": "Kodni almaştiriş",
+      "regenerateConfirm": "{name} uçun yangi kod yaratilsinmi? Eski kod darhol işlamay qoladi.",
+      "block": "Bloklaş",
+      "blockConfirm": "{name} bloklansinmi? U tizimdan darhol çiqariladi.",
+      "unblock": "Blokdan çiqariş",
+      "revealTitle": "{name} uçun kiriş kodi",
+      "revealText": "Kodni hozir nusxalab, xodimga şaxsan bering. Xavfsizlik uçun u bazada şifrlangan holda saqlanadi va qayta kórsatilmaydi.",
+      "copy": "Nusxalaş",
+      "copied": "Nusxalandi"
+    },
+    "finance": {
+      "title": "Guruhlar va moliya",
+      "subtitle": "Guruhlarning tólişi, bóş órinlar tufayli yóqotilayotgan daromad va oylik prognoz.",
+      "revenue": "Kutilayotgan oylik daromad",
+      "revenueHint": "band órinlar × oylik tólov",
+      "potential": "Tóliq bólsa",
+      "potentialHint": "barça órinlar × oylik tólov",
+      "lost": "Yóqotilayotgan daromad",
+      "lostHint": "{count} ta bóş órin",
+      "fill": "Umumiy tóliş",
+      "fillHint": "{filled} / {capacity} órin band",
+      "groupsTitle": "Guruhlar tólişi",
+      "editGroups": "Guruhlarni tahrirlaş",
+      "age": "{range} yoş",
+      "filled": "{filled}/{capacity} — {percent}% tóldi",
+      "fee": "Oylik tólov",
+      "spots": "Bóş órinlar",
+      "groupRevenue": "Daromad",
+      "groupLost": "Yóqotilmoqda",
+      "note": "Prognoz admin paneldagi guruhlar ma’lumotidan hisoblanadi: band órinlar = jami órinlar − bóş órinlar."
+    },
+    "audit": {
+      "title": "Amallar tarixi",
+      "subtitle": "Qaysi admin qaçon nimani ózgartirgani: arizalar, narxlar, bóş órinlar, AI bilimlari va kiriş kodlari.",
+      "admin": "Xodim",
+      "entity": "Bólim",
+      "total": "Jami: {count}",
+      "notesChanged": "izoh yozildi",
+      "nextCall": "keyingi qónǵiroq: {date}",
+      "spotsDecremented": "bóş órin 1 taga kamaydi",
+      "directorLogin": "boşliq paneli",
+      "entities": {
+        "lead": "Arizalar",
+        "group": "Guruhlar",
+        "schedule": "Kun tartibi",
+        "menu": "Menyu",
+        "knowledge": "AI bilimlari",
+        "settings": "Umumiy ma’lumotlar",
+        "accessCode": "Kiriş kodlari",
+        "session": "Kiriş / çiqiş"
+      }
+    },
+    "ai": {
+      "title": "AI tahlil markazi",
+      "subtitle": "Ota-onalar AI maslahatçi bilan qanday muloqot qilmoqda: faollik, kayfiyat, mavzular va javobsiz savollar.",
+      "users": "AI bilan suhbatlar",
+      "messages": "Ota-onalar xabarlari",
+      "converted": "AI orqali ariza",
+      "convertedHint": "suhbatlarning {percent}%",
+      "unanswered": "Javobsiz savollar",
+      "activityTitle": "Faollik",
+      "activitySubtitle": "AI ga savol bergan ota-onalar soni",
+      "sentimentTitle": "Ota-onalar kayfiyati",
+      "sentimentSubtitle": "Har bir suhbat avtomatik tahlil qilinadi",
+      "pending": "Yana {count} ta suhbat tahlil qilinmoqda",
+      "topicsTitle": "Eng kóp sóralayotgan mavzular",
+      "topicsSubtitle": "{count} ta suhbat bóyiça",
+      "openTitle": "AI javob bera olmagan savollar",
+      "openSubtitle": "Bir tugma bilan AI bilimlar bazasiga javob qóşing",
+      "openEmpty": "Barça savollarga javob berilgan.",
+      "addAnswer": "Javob qóşiş",
+      "conversionsTitle": "AI orqali róyxatdan ótgan bolalar",
+      "conversionsSubtitle": "Çat içida ariza qoldirganlar: {count}"
+    },
+    "sentiment": {
+      "POSITIVE": "Ijobiy",
+      "POSITIVEHint": "qiziqişi yuqori, minnatdor",
+      "NEUTRAL": "Neytral",
+      "NEUTRALHint": "oddiy ma’lumot sóradi",
+      "NEGATIVE": "Salbiy",
+      "NEGATIVEHint": "narx, joy yóqligi yoki AI javobidan norozi"
+    },
+    "topics": {
+      "PRICE": "Oylik tólov narxlari",
+      "SPOTS": "Bóş órinlar",
+      "MENU": "Ovqatlaniş menyusi",
+      "DOCUMENTS": "Hujjatlar",
+      "ENROLLMENT": "Róyxatdan ótiş va ekskursiya",
+      "SCHEDULE": "Kun tartibi va maşǵulotlar",
+      "LOCATION": "Manzil va iş vaqti",
+      "STAFF": "Tarbiyaçilar va xavfsizlik",
+      "OTHER": "Boşqa"
+    },
+    "copilot": {
+      "title": "Boşliqning AI yordamçisi",
+      "subtitle": "Óz tilingizda yozing — bazadagi aniq raqamlar bóyiça javob oladi (joriy oy va ótgan oy).",
+      "modeAi": "Gemini AI işlayapti.",
+      "modeFallback": "Gemini kaliti qóyilmagan: tayyor hisob-kitoblar bilan javob beriladi.",
+      "example1": "Bu oy qaysi admin eng yaxşi işladi?",
+      "example2": "Ótgan oyga qaraganda qabul qilingan bolalar soni qançaga ózgardi?",
+      "example3": "Ota-onalar AI dan eng kóp nima haqida şikoyat qilişyapti?",
+      "example4": "Qaysi yoş guruhida bóş órinlar kóp qolgan?",
+      "placeholder": "Savolingizni yozing…",
+      "send": "Yuboriş",
+      "you": "Siz",
+      "assistant": "AI yordamçi",
+      "thinking": "Hisoblanmoqda…",
+      "error": "Javob olinmadi. Qayta urinib kóring."
+    },
+    "report": {
+      "title": "Oylik hisobot",
+      "generated": "Tayyorlandi: {date} · {name}",
+      "month": "Oy",
+      "excel": "Excel (CSV)",
+      "pdf": "PDF / çop etiş",
+      "enrolledList": "Qabul qilingan bolalar ({count})",
+      "groupsNow": "Hozirgi holat"
+    }
   }
 }

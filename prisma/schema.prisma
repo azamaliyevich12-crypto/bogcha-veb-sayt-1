@@ -72,6 +72,15 @@ model Lead {
   /// Keyingi qo'ng'iroq vaqti (admin panel)
   nextCallAt        DateTime?
   source            LeadSource
+  /// Boshliq paneli: arizaga birinchi bo'lib natija yozgan (qo'ng'iroq qilgan) admin
+  assignedAdminId   String?
+  assignedAdmin     AdminAccessCode? @relation(fields: [assignedAdminId], references: [id], onDelete: SetNull)
+  /// Birinchi qo'ng'iroq vaqti: javob tezligi = firstCalledAt - createdAt
+  firstCalledAt     DateTime?
+  /// Birinchi marta "Ekskursiya belgilandi" bo'lgan vaqt (oylik dinamika uchun)
+  tourScheduledAt   DateTime?
+  /// "Qabul qilindi" bo'lgan vaqt: "bir oyda nechta bola keldi" shu bo'yicha hisoblanadi
+  enrolledAt        DateTime?
   chatSessions      ChatSession[]
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
@@ -79,6 +88,8 @@ model Lead {
   @@index([status])
   @@index([createdAt])
   @@index([nextCallAt])
+  @@index([assignedAdminId])
+  @@index([enrolledAt])
 }
 
 enum AdminRole {
@@ -92,11 +103,14 @@ model AdminAccessCode {
   codeHash   String          @unique
   /// Kimga berilgani, masalan "Direktor" yoki "Menejer Dilnoza"
   label      String
+  /// Lavozimi, masalan "Menejer" yoki "Qabul bo'limi"
+  position   String?
   role       AdminRole       @default(MANAGER)
   isActive   Boolean         @default(true)
   lastUsedAt DateTime?
   createdAt  DateTime        @default(now())
   activities AdminActivity[]
+  leads      Lead[]
 }
 
 /// Admin panel jurnali: kim qaysi arizaga qo'ng'iroq qildi, kim qaysi ma'lumotni o'zgartirdi
@@ -210,11 +224,28 @@ model KnowledgeBase {
 model ChatSession {
   id        String        @id @default(cuid())
   language  Lang
-  leadId    String?
-  lead      Lead?         @relation(fields: [leadId], references: [id], onDelete: SetNull)
-  messages  ChatMessage[]
-  createdAt DateTime      @default(now())
-  updatedAt DateTime      @updatedAt
+  /// Chat orqali tushgan ariza (boshliq PRD'sidagi convertedToLeadId)
+  leadId       String?
+  lead         Lead?          @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  messages     ChatMessage[]
+  /// Boshliq paneli: suhbat tahlili (Gemini yoki kalit so'zlar bo'yicha)
+  sentiment    ChatSentiment?
+  /// PRICE | SPOTS | MENU | SCHEDULE | LOCATION | DOCUMENTS | ENROLLMENT | STAFF | OTHER
+  topic        String?
+  isResolved   Boolean?
+  /// AI javob bera olmagan savol (bo'lsa)
+  openQuestion String?
+  analyzedAt   DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([createdAt])
+}
+
+enum ChatSentiment {
+  POSITIVE
+  NEUTRAL
+  NEGATIVE
 }
 
 model ChatMessage {

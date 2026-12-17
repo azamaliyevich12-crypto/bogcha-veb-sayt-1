@@ -1,12 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Nunito } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { ADMIN_TIME_ZONE, getAdminLocale, getAdminMessages } from "@/lib/admin/i18n";
 import { THEME_COLOR } from "@/lib/site";
+import { inter, nunito } from "../fonts";
 import "../globals.css";
-
-const nunito = Nunito({ subsets: ["latin", "latin-ext", "cyrillic"], variable: "--font-nunito", display: "swap" });
-const inter = Inter({ subsets: ["latin", "latin-ext", "cyrillic"], variable: "--font-inter", display: "swap" });
 
 // Har bir so'rovda sessiya cookie'si va til tekshiriladi — statik qobiq kerak emas
 export const instant = false;

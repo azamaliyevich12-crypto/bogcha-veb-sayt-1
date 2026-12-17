@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
   cacheComponents: true,
+  // forbidden(): oddiy admin kodi bilan /director ochilsa 403 sahifasi (boshliq PRD 2)
+  experimental: { authInterrupts: true },
   partialPrefetching: true,
   turbopack: {
     rules: {

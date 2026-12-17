@@ -14,6 +14,11 @@ vi.mock("@/lib/knowledge", async (importOriginal) => ({
 }));
 const createLead = vi.fn();
 vi.mock("@/lib/leads", () => ({ createLead }));
+// Javobdan keyingi suhbat tahlili (boshliq paneli): so'rov konteksti tashqarisida chaqiriladi
+const after = vi.fn();
+const analyzeChatSession = vi.fn();
+vi.mock("next/server", async (importOriginal) => ({ ...(await importOriginal<typeof import("next/server")>()), after }));
+vi.mock("@/lib/director/chat-analysis-server", () => ({ analyzeChatSession }));
 
 // Gemini'ga haqiqiy so'rov yubormaymiz: streamText chaqiruvini ushlab, tayyor javob oqimini qaytaramiz
 const streamText = vi.fn();
@@ -66,6 +71,10 @@ describe("POST /api/chat (GEMINI_API_KEY'siz rejim)", () => {
     );
     expect(res.headers.get("X-Chat-Session-Id")).toBe("existing");
     expect(prisma.chatSession.create).not.toHaveBeenCalled();
+    // Javob yuborilgach suhbat boshliq paneli uchun tahlil qilinadi
+    const scheduled = after.mock.calls.at(-1)?.[0] as () => unknown;
+    scheduled();
+    expect(analyzeChatSession).toHaveBeenCalledWith("existing");
   });
 
   it("noto'g'ri so'rovlarni rad etadi", async () => {

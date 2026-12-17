@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, EyeOff, KeyRound } from "lucide-react";
+import { Crown, Eye, EyeOff, KeyRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
@@ -10,13 +10,16 @@ import { Btn } from "./ui";
 
 const CODE_REGEX = /^[a-zA-Z0-9]{6,}$/;
 
-export function LoginForm() {
+/** `area="director"` — boshliq paneli: faqat SUPER_ADMIN kodi qabul qilinadi (boshliq PRD 2) */
+export function LoginForm({ area = "admin" }: { area?: "admin" | "director" }) {
   const t = useTranslations("login");
+  const tDir = useTranslations("director.login");
+  const director = area === "director";
   const tErr = useTranslations("errors");
   const router = useRouter();
   const [code, setCode] = useState("");
   const [visible, setVisible] = useState(false);
-  const [error, setError] = useState<"invalid" | "format" | "generic" | null>(null);
+  const [error, setError] = useState<"invalid" | "format" | "generic" | "forbidden" | null>(null);
   const [lockedUntil, setLockedUntil] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const [loading, setLoading] = useState(false);
@@ -51,10 +54,10 @@ export function LoginForm() {
       const res = await fetch("/api/admin/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: value }),
+        body: JSON.stringify({ code: value, scope: area }),
       });
       if (res.ok) {
-        router.replace("/admin");
+        router.replace(director ? "/director" : "/admin");
         router.refresh();
         return;
       }
@@ -64,7 +67,7 @@ export function LoginForm() {
         setNow(Date.now());
         setLockedUntil(until);
       } else {
-        setError(res.status === 401 ? "invalid" : "generic");
+        setError(res.status === 401 ? "invalid" : res.status === 403 ? "forbidden" : "generic");
       }
     } catch {
       setError("generic");
@@ -73,7 +76,16 @@ export function LoginForm() {
   }
 
   const message =
-    secondsLeft > 0 ? t("locked", { seconds: secondsLeft }) : error === "generic" ? tErr("generic") : error ? t(error) : null;
+    secondsLeft > 0
+      ? t("locked", { seconds: secondsLeft })
+      : error === "generic"
+        ? tErr("generic")
+        : error === "forbidden"
+          ? tDir("forbidden")
+          : error
+            ? t(error)
+            : null;
+  const Icon = director ? Crown : KeyRound;
 
   return (
     <main className="relative grid min-h-dvh place-items-center bg-[radial-gradient(circle_at_20%_10%,#ffecd1_0,transparent_40%),radial-gradient(circle_at_90%_90%,#d5f5f2_0,transparent_45%)] px-4 py-10">
@@ -84,12 +96,12 @@ export function LoginForm() {
         </div>
         <form onSubmit={onSubmit} noValidate className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xl shadow-slate-900/5 sm:p-8">
           <div className="mb-6 flex items-center gap-3">
-            <span className="grid size-12 place-items-center rounded-2xl bg-sun-100 text-sun-700">
-              <KeyRound className="size-6" aria-hidden />
+            <span className={director ? "grid size-12 place-items-center rounded-2xl bg-ink text-sun" : "grid size-12 place-items-center rounded-2xl bg-sun-100 text-sun-700"}>
+              <Icon className="size-6" aria-hidden />
             </span>
             <div>
-              <h1 className="font-display text-2xl font-black">{t("title")}</h1>
-              <p className="text-sm text-muted">{t("subtitle")}</p>
+              <h1 className="font-display text-2xl font-black">{director ? tDir("title") : t("title")}</h1>
+              <p className="text-sm text-muted">{director ? tDir("subtitle") : t("subtitle")}</p>
             </div>
           </div>
 

@@ -1,16 +1,24 @@
 "use client";
 
 import {
+  ArrowLeftRight,
+  BellRing,
   Bot,
   Building2,
   ExternalLink,
+  FileBarChart,
+  History,
+  KeyRound,
   LayoutDashboard,
   LogOut,
   Menu,
   MessagesSquare,
   PhoneCall,
+  Sparkles,
+  Trophy,
   Users,
   UtensilsCrossed,
+  Wallet,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -22,29 +30,87 @@ import { Logo } from "@/components/ui/logo";
 import { cn } from "@/lib/utils";
 import { LocaleSwitch } from "./locale-switch";
 
-type NavItem = { href: string; key: string; icon: LucideIcon };
+/** `label` — tarjima kaliti; `badge` — yon menyuda son ko'rsatiladigan bo'lim */
+type NavItem = { href: string; label: string; icon: LucideIcon; badge?: boolean };
+type NavSection = { title?: { label: string; href: string }; items: NavItem[] };
 
-const MAIN: NavItem[] = [
-  { href: "/admin", key: "dashboard", icon: LayoutDashboard },
-  { href: "/admin/leads", key: "leads", icon: PhoneCall },
-];
-const CMS: NavItem[] = [
-  { href: "/admin/settings", key: "settings", icon: Building2 },
-  { href: "/admin/groups", key: "groups", icon: Users },
-  { href: "/admin/menu", key: "menu", icon: UtensilsCrossed },
-  { href: "/admin/ai-knowledge", key: "aiKnowledge", icon: Bot },
-  { href: "/admin/chats", key: "chats", icon: MessagesSquare },
-];
+export type PanelArea = "admin" | "director";
+
+const AREAS: Record<
+  PanelArea,
+  {
+    home: string;
+    login: string;
+    sections: NavSection[];
+    /** Mobil yuqori paneldagi tezkor tugma (yangi arizalar / ogohlantirishlar) */
+    quick: { href: string; icon: LucideIcon; label: string };
+    /** Boshqa panelga o'tish havolasi (faqat boshliqqa) */
+    other: { href: string; label: string };
+  }
+> = {
+  admin: {
+    home: "/admin",
+    login: "/admin/login",
+    sections: [
+      {
+        items: [
+          { href: "/admin", label: "nav.dashboard", icon: LayoutDashboard },
+          { href: "/admin/leads", label: "nav.leads", icon: PhoneCall, badge: true },
+        ],
+      },
+      {
+        title: { label: "nav.kindergartenInfo", href: "/admin/kindergarten-info" },
+        items: [
+          { href: "/admin/settings", label: "nav.settings", icon: Building2 },
+          { href: "/admin/groups", label: "nav.groups", icon: Users },
+          { href: "/admin/menu", label: "nav.menu", icon: UtensilsCrossed },
+          { href: "/admin/ai-knowledge", label: "nav.aiKnowledge", icon: Bot },
+          { href: "/admin/chats", label: "nav.chats", icon: MessagesSquare },
+        ],
+      },
+    ],
+    quick: { href: "/admin/leads?status=NEW", icon: PhoneCall, label: "dashboard.kpiNew" },
+    other: { href: "/director", label: "nav.directorPanel" },
+  },
+  director: {
+    home: "/director",
+    login: "/director/login",
+    sections: [
+      {
+        items: [
+          { href: "/director", label: "director.nav.dashboard", icon: LayoutDashboard, badge: true },
+          { href: "/director/staff", label: "director.nav.staff", icon: Trophy },
+          { href: "/director/ai-analytics", label: "director.nav.aiAnalytics", icon: Sparkles },
+          { href: "/director/finance", label: "director.nav.finance", icon: Wallet },
+          { href: "/director/report", label: "director.nav.report", icon: FileBarChart },
+        ],
+      },
+      {
+        title: { label: "director.nav.control", href: "/director/audit-logs" },
+        items: [
+          { href: "/director/audit-logs", label: "director.nav.auditLogs", icon: History },
+          { href: "/director/access-codes", label: "director.nav.accessCodes", icon: KeyRound },
+        ],
+      },
+    ],
+    quick: { href: "/director#alerts", icon: BellRing, label: "director.alerts.title" },
+    other: { href: "/admin", label: "director.nav.adminPanel" },
+  },
+};
 
 export function AdminShell({
   admin,
   newLeads,
+  area = "admin",
   children,
 }: {
   admin: { label: string; role: "SUPER_ADMIN" | "MANAGER" };
+  /** Admin: yangi arizalar soni; boshliq: ogohlantirishlar soni */
   newLeads: number;
+  area?: PanelArea;
   children: ReactNode;
 }) {
+  const config = AREAS[area];
   const t = useTranslations();
   const pathname = usePathname();
   const router = useRouter();
@@ -64,11 +130,11 @@ export function AdminShell({
   async function logout() {
     setLoggingOut(true);
     await fetch("/api/admin/auth/logout", { method: "POST" }).catch(() => null);
-    router.replace("/admin/login");
+    router.replace(config.login);
     router.refresh();
   }
 
-  const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
+  const isActive = (href: string) => (href === config.home ? pathname === config.home : pathname.startsWith(href));
 
   const link = (item: NavItem) => {
     const Icon = item.icon;
@@ -84,8 +150,8 @@ export function AdminShell({
           )}
         >
           <Icon className={cn("size-5 shrink-0", active ? "text-sun-600" : "")} aria-hidden />
-          <span className="flex-1">{t(`nav.${item.key}`)}</span>
-          {item.key === "leads" && newLeads > 0 && (
+          <span className="flex-1">{t(item.label as never)}</span>
+          {item.badge && newLeads > 0 && (
             <span className="rounded-full bg-sun px-2 py-0.5 text-xs font-bold text-ink">{newLeads}</span>
           )}
         </Link>
@@ -96,7 +162,7 @@ export function AdminShell({
   const sidebar = (
     <div className="flex h-full flex-col gap-6 bg-ink px-4 py-5 text-white">
       <div className="flex items-center justify-between">
-        <Link href="/admin" className="rounded-xl bg-white px-2 py-1">
+        <Link href={config.home} className="rounded-xl bg-white px-2 py-1">
           <Logo className="[&_svg]:size-8 [&>span]:text-xl" />
         </Link>
         <button
@@ -109,19 +175,27 @@ export function AdminShell({
         </button>
       </div>
 
-      <nav aria-label="Admin" className="flex-1 overflow-y-auto">
-        <ul className="space-y-1">{MAIN.map(link)}</ul>
-        <Link
-          href="/admin/kindergarten-info"
-          aria-current={pathname === "/admin/kindergarten-info" ? "page" : undefined}
-          className={cn(
-            "mt-6 mb-2 block rounded-lg px-3 py-1 text-xs font-bold tracking-wider uppercase transition",
-            pathname === "/admin/kindergarten-info" ? "bg-white/15 text-white" : "text-white/45 hover:text-white/80",
-          )}
-        >
-          {t("nav.kindergartenInfo")}
-        </Link>
-        <ul className="space-y-1">{CMS.map(link)}</ul>
+      <nav aria-label={area === "director" ? "Director" : "Admin"} className="flex-1 overflow-y-auto">
+        {area === "director" && (
+          <p className="mb-3 px-3 text-xs font-bold tracking-wider text-sun uppercase">{t("director.badge")}</p>
+        )}
+        {config.sections.map((section, i) => (
+          <div key={i}>
+            {section.title && (
+              <Link
+                href={section.title.href}
+                aria-current={pathname === section.title.href ? "page" : undefined}
+                className={cn(
+                  "mt-6 mb-2 block rounded-lg px-3 py-1 text-xs font-bold tracking-wider uppercase transition",
+                  pathname === section.title.href ? "bg-white/15 text-white" : "text-white/45 hover:text-white/80",
+                )}
+              >
+                {t(section.title.label as never)}
+              </Link>
+            )}
+            <ul className="space-y-1">{section.items.map(link)}</ul>
+          </div>
+        ))}
       </nav>
 
       <div className="space-y-3 border-t border-white/10 pt-4">
@@ -130,6 +204,15 @@ export function AdminShell({
           <p className="text-xs text-white/50">{t(`roles.${admin.role}`)}</p>
         </div>
         <LocaleSwitch tone="dark" className="w-full justify-between" />
+        {admin.role === "SUPER_ADMIN" && (
+          <Link
+            href={config.other.href}
+            className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-white/75 hover:bg-white/10 hover:text-white"
+          >
+            <ArrowLeftRight className="size-4" aria-hidden />
+            {t(config.other.label as never)}
+          </Link>
+        )}
         <a
           href="/"
           target="_blank"
@@ -155,10 +238,10 @@ export function AdminShell({
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[272px_1fr]">
       {/* Kompyuter: doimiy yon menyu */}
-      <aside className="sticky top-0 hidden h-dvh lg:block">{sidebar}</aside>
+      <aside className="sticky top-0 hidden h-dvh lg:block print:hidden">{sidebar}</aside>
 
       {/* Mobil: yuqori panel + chiqib keladigan menyu */}
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-slate-200 bg-white/90 px-4 py-2.5 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-30 flex print:hidden items-center justify-between gap-3 border-b border-slate-200 bg-white/90 px-4 py-2.5 backdrop-blur lg:hidden">
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -169,15 +252,15 @@ export function AdminShell({
         >
           <Menu className="size-6" />
         </button>
-        <Link href="/admin">
+        <Link href={config.home}>
           <Logo className="[&_svg]:size-8 [&>span]:text-xl" />
         </Link>
         <Link
-          href="/admin/leads?status=NEW"
+          href={config.quick.href}
           className="relative grid size-11 place-items-center rounded-xl text-ink hover:bg-slate-100"
-          aria-label={`${t("dashboard.kpiNew")}: ${newLeads}`}
+          aria-label={`${t(config.quick.label as never)}: ${newLeads}`}
         >
-          <PhoneCall className="size-5" />
+          <config.quick.icon className="size-5" />
           {newLeads > 0 && (
             <span className="absolute top-1 right-1 min-w-5 rounded-full bg-sun px-1 text-center text-[11px] font-bold text-ink">
               {newLeads}
@@ -201,7 +284,7 @@ export function AdminShell({
         {sidebar}
       </aside>
 
-      <main className="min-w-0 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+      <main className="min-w-0 px-4 py-6 sm:px-6 lg:px-10 lg:py-8 print:p-0">
         <div className="mx-auto max-w-6xl">{children}</div>
       </main>
     </div>

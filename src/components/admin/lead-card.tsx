@@ -47,6 +47,8 @@ export type LeadView = {
   source: "WEBSITE_FORM" | "AI_CHAT" | "TELEGRAM_BOT";
   createdAt: Date;
   group: { id: string; nameUz: string; nameRu: string; nameEn: string; availableSpots: number } | null;
+  /** Arizaga birinchi bo'lib natija yozgan xodim */
+  assignedAdmin?: { label: string } | null;
 };
 
 export function StatusBadge({ status, className }: { status: Status; className?: string }) {
@@ -189,6 +191,12 @@ export function LeadCard({ lead, history = [] }: { lead: LeadView; history?: Lea
         </time>
         <span>·</span>
         <span>{t(`leads.sources.${lead.source}`)}</span>
+        {lead.assignedAdmin && (
+          <>
+            <span>·</span>
+            <span>{t("leads.assignedTo", { name: lead.assignedAdmin.label })}</span>
+          </>
+        )}
       </div>
 
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">

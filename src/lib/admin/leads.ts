@@ -78,6 +78,7 @@ export async function leadWhere(f: LeadFilters, at?: Date): Promise<Prisma.LeadW
 
 export const leadInclude = {
   group: { select: { id: true, nameUz: true, nameRu: true, nameEn: true, availableSpots: true, capacity: true } },
+  assignedAdmin: { select: { label: true } },
 } satisfies Prisma.LeadInclude;
 
 export type AdminLead = Prisma.LeadGetPayload<{ include: typeof leadInclude }>;

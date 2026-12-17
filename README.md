@@ -59,7 +59,7 @@ Production: `npm run build && npm start`. Serverda migratsiyalar uchun `npm run 
 - **Bog‘cha ma’lumotlari (`/admin/kindergarten-info`)** — bo‘limlar va so‘nggi o‘zgarishlar ro‘yxati; umumiy ma’lumotlar (qisqa va to‘liq tavsif — saytdagi “Biz haqimizda” bo‘limida, manzil, mo‘ljal, xarita, ish vaqti, telefonlar, AI uchun qo‘shimcha ma’lumot), guruhlar va narxlar, kun tartibi va haftalik menyu, AI bilimlari (savol-javoblar, FAQ’da ko‘rsatish), AI suhbatlari (ota-onalar savolini bir bosishda bilimlar bazasiga qo‘shish). Saqlangach o‘zgarish **darhol** saytda va AI javoblarida ko‘rinadi (`revalidateTag`). O‘zbekcha maydonlar avtomatik yangi alifboga o‘tkaziladi.
 - **Jurnal** — kirish/chiqish va har bir o‘zgarish `AdminActivity` jadvaliga yoziladi.
 
-Kirish kodlarini boshqarish (Boshliq paneli 3-bosqichda bo‘ladi):
+Birinchi boshliq kodini terminalda yarating; keyingi xodimlarni boshliq `/director/access-codes` sahifasidan qo‘shadi:
 
 ```bash
 npm run admin:code -- create "Menejer Dilnoza"                 # tasodifiy kod (MANAGER)
@@ -69,6 +69,20 @@ npm run admin:code -- disable <id>                              # kodni o'chiris
 ```
 
 Yaratilgan kod faqat bir marta ko‘rsatiladi — uni egasiga bering.
+
+## Boshliq paneli
+
+`/director` — faqat `SUPER_ADMIN` kodi bilan (`/director/login`). Oddiy admin kodi bilan kirilsa `403`. Til va sessiya admin panel bilan umumiy (365 kun, “Çiqiş” tugmasigacha). Boshliq ikkala panel o‘rtasida bir bosishda o‘tadi.
+
+- **Boshqaruv markazi** — davr filtri (bugun, shu hafta, shu oy, o‘tgan oy, 3 oy, yil, maxsus oraliq; Toshkent vaqti). KPI’lar o‘tgan davrga nisbatan foiz bilan: qabul qilingan bolalar, arizalar (manbalar bo‘yicha), arizadan qabulgacha konversiya, AI dan foydalangan ota-onalar, kutilayotgan oylik daromad. So‘nggi 12 oy grafigi (arizalar / ekskursiyalar / qabul), manbalar ulushi, tillar, eng yaxshi 3 xodim.
+- **Ogohlantirishlar** — 2 soatdan beri qo‘ng‘iroqsiz yangi arizalar, muddati 2 soatdan oshgan qayta qo‘ng‘iroqlar, so‘nggi 48 soatda norozi bo‘lgan ota-onalar.
+- **Xodimlar reytingi** — qo‘ng‘iroqlar, o‘rtacha javob tezligi, ekskursiya, qabul, konversiya, qolib ketgan arizalar va ball (formula sahifada yozilgan). Ariza unga birinchi bo‘lib natija yozgan adminga biriktiriladi (`Lead.assignedAdminId`, `firstCalledAt`, `tourScheduledAt`, `enrolledAt`). Xodim sahifasi: faol kunlar, qabul qildirgan bolalar, qo‘ng‘iroq izohlari.
+- **AI tahlil markazi** — faollik, kayfiyat (ijobiy / neytral / salbiy), eng ko‘p so‘ralgan mavzular, AI javob bera olmagan savollar (bir tugma bilan bilimlar bazasiga), AI orqali ariza qoldirganlar. Har bir suhbat javobdan keyin (`after()`) tahlil qilinadi: `GEMINI_API_KEY` bo‘lsa Gemini, bo‘lmasa kalit so‘zlar bo‘yicha.
+- **Boshliqning AI yordamchisi** — “Bu oy qaysi admin eng yaxshi ishladi?” kabi savollarga bazadagi aniq raqamlar bilan javob (joriy oy va o‘tgan oyning shu davri). Kalit bo‘lmasa tayyor hisob-kitoblar bilan ishlaydi.
+- **Guruhlar va moliya** — to‘lish foizi, bo‘sh o‘rinlar tufayli yo‘qotilayotgan daromad, prognoz.
+- **Oylik hisobot** — Excel (CSV) va PDF (brauzerda chop etish).
+- **Amallar tarixi** — `AdminActivity` (xodim, bo‘lim va davr bo‘yicha filtr).
+- **Kirish kodlari** — yangi admin (ismi, lavozimi, kod yoki avtomatik), kodni almashtirish, bir bosishda bloklash. Boshliq o‘zini va oxirgi faol boshliq kodini bloklay olmaydi.
 
 ## API
 
@@ -81,8 +95,11 @@ Yaratilgan kod faqat bir marta ko‘rsatiladi — uni egasiga bering.
 | `GET /api/admin/leads`, `PATCH /api/admin/leads/[id]`, `GET /api/admin/leads/export` | Arizalar ro‘yxati (filtrlar: `q`, `status`, `lang`, `source`, `due`, `page`), qo‘ng‘iroq natijasi, CSV eksport |
 | `/api/admin/groups`, `/schedule`, `/menu`, `/knowledge` | `GET`, `POST`; `/[id]` uchun `PATCH`, `DELETE` |
 | `GET`, `PUT /api/admin/settings` | Bog‘chaning umumiy ma’lumotlari |
+| `GET`, `POST /api/director/codes`, `PATCH /api/director/codes/[id]` | Kirish kodlari (faqat boshliq) |
+| `POST /api/director/copilot` | Boshliq AI yordamchisi (`{ "messages": [...] }`, matn oqimi) |
+| `GET /api/director/report?month=YYYY-MM` | Oylik hisobot, CSV |
 
-Barcha `/api/admin/*` so‘rovlari sessiya talab qiladi (aks holda `401`).
+Barcha `/api/admin/*` so‘rovlari sessiya talab qiladi (aks holda `401`); `/api/director/*` — boshliq sessiyasi (`401` / `403`).
 
 ## Loyiha tuzilmasi
 
@@ -95,12 +112,14 @@ prisma/
 src/
   app/[locale]/        sayt sahifasi va layout
   app/admin/           admin panel (alohida root layout)
+  app/director/        boshliq paneli (alohida root layout, forbidden.tsx — 403)
   app/api/             leads, chat, public/info, admin/*
   components/          bo'limlar, ariza modali, chat vidjeti; admin/ — panel komponentlari
   i18n/                til marshrutlari (next-intl)
-  lib/                 ma'lumotlar qatlami, validatsiya, AI bilimlar bazasi; admin/ — sessiya, kodlar, CRUD
+  lib/                 ma'lumotlar qatlami, validatsiya, AI bilimlar bazasi; admin/ — sessiya, kodlar, CRUD;
+                       director/ — davrlar, KPI, reyting, suhbat tahlili, AI yordamchi
   messages/            uz.json, ru.json, en.json; admin/ — panel tarjimalari
-  proxy.ts             tilga yo'naltirish (/admin bundan mustasno)
+  proxy.ts             tilga yo'naltirish (/admin va /director bundan mustasno)
 scripts/admin-code.ts  kirish kodlarini yaratish/o'chirish
 tests/                 Vitest: unit/, api/, components/
 ```

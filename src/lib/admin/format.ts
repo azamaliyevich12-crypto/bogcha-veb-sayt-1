@@ -52,3 +52,60 @@ export function formatAdminNumber(value: number, locale: string, maximumFraction
   const s = new Intl.NumberFormat(locale === "en" ? "en-US" : "ru-RU", { maximumFractionDigits }).format(value);
   return s.replace(/[  ]/g, " ");
 }
+
+const UZ_MONTHS_SHORT = ["yan", "fev", "mar", "apr", "may", "iyun", "iyul", "avg", "sen", "okt", "noy", "dek"];
+
+/** "2026-12" → "dek" / "дек." / "Dec"; `withYear` bo'lsa yil ham qo'shiladi (grafik o'qi uchun) */
+export function formatMonthLabel(key: string, locale: string, withYear = false): string {
+  const [y, m] = key.split("-").map(Number);
+  if (locale === "uz") return `${UZ_MONTHS_SHORT[m - 1]}${withYear ? ` ${y}` : ""}`;
+  return new Intl.DateTimeFormat(locale === "ru" ? "ru-RU" : "en-GB", {
+    timeZone: "UTC",
+    month: "short",
+    year: withYear ? "numeric" : undefined,
+  }).format(new Date(Date.UTC(y, m - 1, 1)));
+}
+
+/** "2026-12" → "dekabr 2026" / "декабрь 2026" / "December 2026" */
+export function formatMonthLong(key: string, locale: string): string {
+  const [y, m] = key.split("-").map(Number);
+  if (locale === "uz") return `${y}-yil ${UZ_MONTHS[m - 1]}`;
+  return new Intl.DateTimeFormat(locale === "ru" ? "ru-RU" : "en-GB", { timeZone: "UTC", month: "long", year: "numeric" })
+    .format(new Date(Date.UTC(y, m - 1, 1)))
+    .replace(/ г\.$/, "");
+}
+
+/** "2026-12-17" → "17-dek" / "17 дек." / "17 Dec" */
+export function formatDayLabel(key: string, locale: string): string {
+  const [y, m, d] = key.split("-").map(Number);
+  if (locale === "uz") return `${d}-${UZ_MONTHS_SHORT[m - 1]}`;
+  return new Intl.DateTimeFormat(locale === "ru" ? "ru-RU" : "en-GB", { timeZone: "UTC", day: "numeric", month: "short" }).format(
+    new Date(Date.UTC(y, m - 1, d)),
+  );
+}
+
+/** Pul: "3 500 000 so'm" (o'zbekcha yangi alifboda: "sóm") */
+export function formatMoney(value: number, locale: string): string {
+  const unit = locale === "uz" ? "sóm" : locale === "ru" ? "сум" : "UZS";
+  return `${formatAdminNumber(value, locale)} ${unit}`;
+}
+
+/** Daqiqalar: "12 daq", "1 soat 5 daq", "2 kun 3 soat" */
+export function formatDuration(minutes: number, locale: string): string {
+  const u =
+    locale === "uz"
+      ? { m: "daq", h: "soat", d: "kun" }
+      : locale === "ru"
+        ? { m: "мин", h: "ч", d: "дн" }
+        : { m: "min", h: "h", d: "d" };
+  const total = Math.max(0, Math.round(minutes));
+  if (total < 60) return `${total} ${u.m}`;
+  if (total < 24 * 60) {
+    const h = Math.floor(total / 60);
+    const m = total % 60;
+    return m ? `${h} ${u.h} ${m} ${u.m}` : `${h} ${u.h}`;
+  }
+  const d = Math.floor(total / (24 * 60));
+  const h = Math.floor((total % (24 * 60)) / 60);
+  return h ? `${d} ${u.d} ${h} ${u.h}` : `${d} ${u.d}`;
+}

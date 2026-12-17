@@ -7,7 +7,11 @@ import { createSessionToken, SESSION_COOKIE, sessionCookieOptions } from "@/lib/
 import { prisma } from "@/lib/prisma";
 import { clientIp } from "@/lib/rate-limit";
 
-const bodySchema = z.object({ code: z.string().max(128) });
+const bodySchema = z.object({
+  code: z.string().max(128),
+  /** "director": boshliq paneli — faqat SUPER_ADMIN kodi qabul qilinadi */
+  scope: z.enum(["admin", "director"]).optional(),
+});
 
 /** POST /api/admin/auth/login — kirish kodini tekshiradi va 365 kunlik sessiya cookie'sini o'rnatadi */
 export async function POST(request: Request) {
@@ -34,8 +38,12 @@ export async function POST(request: Request) {
   }
 
   resetFailures(ip);
+  // Oddiy admin kodi to'g'ri, lekin boshliq paneliga ruxsat yo'q: sessiya ochilmaydi
+  if (parsed.data?.scope === "director" && admin.role !== "SUPER_ADMIN") {
+    return Response.json({ error: "forbidden" }, { status: 403 });
+  }
   await prisma.adminAccessCode.update({ where: { id: admin.id }, data: { lastUsedAt: new Date() } });
-  await logActivity(admin, "login");
+  await logActivity(admin, "login", parsed.data?.scope === "director" ? { details: { scope: "director" } } : undefined);
 
   (await cookies()).set(SESSION_COOKIE, await createSessionToken(admin.id), sessionCookieOptions);
   return Response.json({ ok: true, admin: { label: admin.label, role: admin.role } });

@@ -1,7 +1,9 @@
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { isStepCount, streamText, tool } from "ai";
+import { after } from "next/server";
 import { z } from "zod";
 import { buildSystemPrompt, detectLangStrict, fallbackAnswer, getKnowledge } from "@/lib/knowledge";
+import { analyzeChatSession } from "@/lib/director/chat-analysis-server";
 import { createLead } from "@/lib/leads";
 import { toLang, type Lang } from "@/lib/locale";
 import { isValidUzPhone } from "@/lib/phone";
@@ -64,6 +66,8 @@ export async function POST(request: Request) {
       .catch((err) => console.error("Chat javobi saqlanmadi:", err));
 
   const headers = { [SESSION_HEADER]: session.id, "Cache-Control": "no-store" };
+  // Boshliq paneli: javob yuborilgach suhbat kayfiyati va mavzusi qayta tahlil qilinadi
+  after(() => analyzeChatSession(session.id));
 
   // GEMINI_API_KEY yo'q bo'lsa — bilimlar bazasidan oddiy qidiruv.
   const apiKey = process.env.GEMINI_API_KEY;
