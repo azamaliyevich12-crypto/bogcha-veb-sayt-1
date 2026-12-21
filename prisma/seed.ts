@@ -190,9 +190,9 @@ const knowledge: [string, T3, T3, boolean][] = [
     "fees",
     ["Oylik tólov qança?", "Сколько стоит обучение?", "What is the monthly fee?"],
     [
-      "Oylik tólov guruhga boǵliq: Ilk rivojlaniş (1.5–3 yoş) — 4 200 000 sóm, Kiçik guruh (3–4) — 3 800 000 sóm, Órta guruh (4–5) — 3 600 000 sóm, Maktabga tayyorlov (5–7) — 3 900 000 sóm. Narxga 5 mahal ovqat, barça maşǵulotlar va tógaraklar kiradi.",
-      "Стоимость зависит от группы: Раннее развитие (1.5–3 года) — 4 200 000 сум, Младшая группа (3–4) — 3 800 000 сум, Средняя группа (4–5) — 3 600 000 сум, Подготовка к школе (5–7) — 3 900 000 сум. В стоимость входят 5-разовое питание, все занятия и кружки.",
-      "The fee depends on the group: Early Development (1.5–3 years) — 4,200,000 UZS, Junior Group (3–4) — 3,800,000 UZS, Middle Group (4–5) — 3,600,000 UZS, School Readiness (5–7) — 3,900,000 UZS. It includes 5 meals a day, all lessons and clubs.",
+      "Oylik tólov guruhga boǵliq: har bir guruhning amaldagi narxi saytdagi «Narxlar» bólimida kórsatilgan. Narxga 5 mahal ovqat, barça maşǵulotlar va tógaraklar kiradi.",
+      "Стоимость зависит от группы: актуальная цена каждой группы указана в разделе «Цены» на сайте. В стоимость входят 5-разовое питание, все занятия и кружки.",
+      "The fee depends on the group: the current price of each group is shown in the “Pricing” section of the website. It includes 5 meals a day, all lessons and clubs.",
     ],
     true,
   ],

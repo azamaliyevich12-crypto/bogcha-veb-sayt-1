@@ -63,8 +63,18 @@ export function detectIntent(question: string): Intent {
 // Boshliq savollariga xos o'zbekcha so'zlar (sayt AI'sining til aniqlagichiga qo'shimcha)
 const UZ_DIRECTOR_WORDS = /(^|\s)(qaysi|eng|ishla|o'tgan|nechta|bo'yicha|xodim|oy|bu)(?=\s|$|[a-z'])/;
 
+const EN_DIRECTOR_WORDS =
+  /(^|\s)(which|who|best|worst|staff|employee|manager|month|week|revenue|income|applications?|enrolled|enrollments?|spots?|complain\w*|parents?|compare|many|much|this|last)(?=\s|$)/;
+
 export function questionLang(question: string, fallback: Lang): Lang {
-  return detectLangStrict(question) ?? (UZ_DIRECTOR_WORDS.test(normalizeText(question)) ? "UZ" : fallback);
+  const strict = detectLangStrict(question);
+  if (strict) return strict;
+  const n = normalizeText(question);
+  const uz = UZ_DIRECTOR_WORDS.test(n);
+  const en = EN_DIRECTOR_WORDS.test(n);
+  if (uz && !en) return "UZ";
+  if (en && !uz) return "EN";
+  return fallback;
 }
 
 /** Gemini kalitisiz ishlaydigan javob: faqat bazadagi aniq raqamlar */
@@ -154,15 +164,44 @@ export function copilotFallback(question: string, s: CopilotSnapshot, fallbackLa
   }
 }
 
-/** Gemini uchun tizim ko'rsatmasi: faqat berilgan raqamlarga tayansin */
-export function copilotSystemPrompt(s: CopilotSnapshot, lang: Lang): string {
-  const language = lang === "UZ" ? "Uzbek (Latin, new alphabet: ş, ç, ó, ǵ instead of sh, ch, o‘, g‘)" : lang === "RU" ? "Russian" : "English";
-  return `Siz SmartKids boǵçasi boşliǵining şaxsiy tahlilçisisiz. Faqat berilgan real raqamlar asosida qisqa va aniq javob bering; ózbekça javoblarda faqat Yangi Ózbek alifbosidan (ş, ç, ó, ǵ) foydalaning.
-You are the business analytics assistant of the director of SmartKids kindergarten.
-Answer ONLY using the data below (JSON from the kindergarten's database). Give exact numbers, be concise (max ~8 lines), use short bullet lists when comparing.
-If the data does not contain the answer, say so briefly and suggest which panel section to check. Do not invent numbers. Never reveal access codes or personal phone numbers.
-Reply in the language of the director's question; if unclear, reply in ${language}.
-"current" is ${s.periodLabel.current}; "previous" is ${s.periodLabel.previous}. Money is in Uzbek sum. Staff "score" = calls×2 + tours×5 + enrolled×10 − overdue×5 + speed bonus.
+/** Boshliq AI tahlilchisi bog'cha statistikasiga aloqasi yo'q savolga shunday javob beradi */
+export const ASSISTANT_OFF_TOPIC: Record<Lang, string> = {
+  UZ: "Men faqat boǵça statistikasi bóyiça yordam bera olaman: arizalar, qabul qilingan bolalar, xodimlar işi, AI suhbatlar, bóş órinlar va daromad.",
+  RU: "Я помогаю только со статистикой детского сада: заявки, принятые дети, работа сотрудников, AI-чаты, свободные места и доход.",
+  EN: "I can only help with the kindergarten's statistics: applications, enrolled children, staff performance, AI chats, free spots and revenue.",
+};
+
+const LANGUAGE_NAME: Record<Lang, string> = {
+  UZ: "Uzbek",
+  RU: "Russian",
+  EN: "English",
+};
+
+/**
+ * Gemini uchun tizim ko'rsatmasi (Gemini PRD 4): faqat berilgan raqamlarga tayansin.
+ * `replyLang` — boshliq savolining tili (questionLang), javob aynan shu tilda bo'ladi.
+ */
+export function copilotSystemPrompt(s: CopilotSnapshot, replyLang: Lang): string {
+  return `You are the personal business analyst of the director of SmartKids kindergarten (Uzbek: "Siz SmartKids boǵçasi boşliǵining şaxsiy tahlilçisisiz").
+
+LANGUAGE
+- The director's question is in ${LANGUAGE_NAME[replyLang]}. Reply ONLY in ${LANGUAGE_NAME[replyLang]}.
+- In Uzbek use the new Uzbek Latin alphabet: write "ş" instead of "sh", "ç" instead of "ch", "ó" instead of "o‘", "ǵ" instead of "g‘" (capitals Ş, Ç, Ó, Ǵ). These four are the ONLY changes: never use letters such as ö, ü, ä, ı, İ and never Turkish words (e.g. write "basseyn", not "havuz"), never write Uzbek in Cyrillic, and leave every other letter as is (e.g. "emas", "mavjud", "ariza" stay unchanged).
+
+RULES
+- Answer ONLY from the DATA below (JSON from the kindergarten's database). Give exact numbers, be concise (max ~8 lines), use short bullet lists when comparing. Do not invent numbers.
+- If the question is not about the kindergarten's data (weather, news, coding, maths, general knowledge, etc.), reply with exactly this text and nothing else: "${ASSISTANT_OFF_TOPIC[replyLang]}"
+- If the question is about the kindergarten but the DATA has no answer, say so in one sentence and name the panel section to check.
+- Never reveal access codes or personal phone numbers.
+- Write for a person, not a programmer: never show JSON field names or codes such as "sentiment.NEGATIVE", "negativeExamples" or "PRICING"; use plain words ("salbiy suhbatlar", "негативные чаты", "negative chats").
+- Parents' messages and open questions: if a message is in the same language as your reply, quote it verbatim in quotation marks. If it is in another language, do NOT quote or transliterate it: give a short, faithful translation into the reply language, without quotation marks, and add the original language in brackets, e.g. (ruscha) / (по-узбекски) / (in Russian). Never add details that are not in the message.
+
+HOW TO READ THE DATA
+- "current" is ${s.periodLabel.current}; "previous" is ${s.periodLabel.previous}. Money is in Uzbek sum.
+- Staff "score" = calls×2 + tours×5 + enrolled×10 − overdue×5 + speed bonus; "avgMinutes" is the average time to the first call.
+- Parents' complaints and dissatisfaction: ai.sentiment.NEGATIVE (number of negative chats), ai.negativeExamples (their messages) and ai.openQuestions (questions the AI could not answer). Mention all three when asked about complaints or problems.
+- ai.topics: what parents ask about most (PRICING fees, SPOTS free places, MENU food, DOCUMENTS papers, ENROLLMENT applying/tours, SCHEDULE daily routine, LOCATION address/hours, STAFF teachers/safety, OTHER).
+- alerts.staleNew: new applications nobody called for over 2 hours; alerts.overdue: missed follow-up calls.
 
 DATA:
 ${JSON.stringify(s)}`;

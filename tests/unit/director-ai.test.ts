@@ -74,3 +74,14 @@ describe("boshliq AI yordamchisi (kalitsiz rejim)", () => {
     expect(copilotFallback("Qaysi guruhda bo'sh o'rin ko'p?", snapshot, "RU")).toContain("Maktabga tayyorlov: 8 ta");
   });
 });
+
+describe("questionLang: boshliq savolining tili", () => {
+  it("o'zbek, rus va ingliz tilidagi savollarni ajratadi", async () => {
+    const { questionLang } = await import("@/lib/director/copilot");
+    expect(questionLang("Bu oy qaysi admin eng yaxshi ishladi?", "RU")).toBe("UZ");
+    expect(questionLang("Сколько свободных мест осталось?", "UZ")).toBe("RU");
+    expect(questionLang("Which staff member performed best this month?", "UZ")).toBe("EN");
+    expect(questionLang("How much revenue do we expect?", "UZ")).toBe("EN");
+    expect(questionLang("ok", "RU")).toBe("RU");
+  });
+});

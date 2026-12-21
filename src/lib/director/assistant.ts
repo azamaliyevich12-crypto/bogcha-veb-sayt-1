@@ -6,7 +6,7 @@ import { z } from "zod";
 import { getAdminLocale } from "@/lib/admin/i18n";
 import { safeTextStream } from "@/lib/ai-stream";
 import { geminiModelId } from "@/lib/gemini";
-import { toLang, type Lang } from "@/lib/locale";
+import { toLang, toLocale, type Lang } from "@/lib/locale";
 import { rateLimit } from "@/lib/rate-limit";
 import { newUzbekLatinStream } from "@/lib/uz-alphabet";
 import { directorOrError } from "./auth";
@@ -45,8 +45,9 @@ export async function handleDirectorAssistant(request: Request): Promise<Respons
 
   const locale = await getAdminLocale();
   await io();
-  const snapshot = await buildSnapshot(locale, new Date());
   const lang = questionLang(last.content, toLang(locale));
+  // Ma'lumotlar savol tilida: guruh nomlari va davrlar Gemini'ga tayyor tarjimada beriladi
+  const snapshot = await buildSnapshot(toLocale(lang), new Date());
   const headers = { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" };
 
   const apiKey = process.env.GEMINI_API_KEY;
@@ -57,7 +58,7 @@ export async function handleDirectorAssistant(request: Request): Promise<Respons
   const google = createGoogleGenerativeAI({ apiKey });
   const result = streamText({
     model: google(geminiModelId()),
-    instructions: copilotSystemPrompt(snapshot, toLang(locale)),
+    instructions: copilotSystemPrompt(snapshot, lang),
     messages: messages.slice(-12),
     temperature: 0.2,
     maxOutputTokens: 700,
