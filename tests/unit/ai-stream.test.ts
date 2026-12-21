@@ -37,3 +37,17 @@ describe("safeTextStream (Gemini PRD 6)", () => {
     expect(await read(safeTextStream(parts([{ type: "text-delta", text: "Narx" }], true), "BAND"))).toBe("Narx\n\nBAND");
   });
 });
+
+describe("safeTextStream: xabar funksiya bo'lsa", () => {
+  it("xato paytida chaqiriladi (oxirgi holatni hisobga oladi)", async () => {
+    let ticket: string | null = null;
+    const stream = safeTextStream(
+      (async function* () {
+        ticket = "SK-1";
+        yield { type: "error" };
+      })(),
+      () => (ticket ? `#${ticket}` : "BAND"),
+    );
+    expect(await read(stream)).toBe("#SK-1");
+  });
+});

@@ -102,11 +102,11 @@ describe("POST /api/chat (Gemini rejimi)", () => {
     prisma.chatMessage.create.mockResolvedValue({});
   });
 
-  it("gemini-2.5-flash modelini qat'iy qoidalar bilan chaqiradi", async () => {
+  it("standart gemini-3.5-flash-lite modelini qat'iy qoidalar bilan chaqiradi", async () => {
     streamText.mockReturnValue(fakeStream(["Hello!"]));
     await POST(request({ locale: "en", messages: [{ role: "user", content: "What is the monthly fee?" }] }));
     const args = streamText.mock.calls[0][0];
-    expect(args.model.modelId).toBe("gemini-2.5-flash");
+    expect(args.model.modelId).toBe("gemini-3.5-flash-lite");
     expect(args.instructions).toContain("Do NOT answer ANY other topic");
     expect(Object.keys(args.tools)).toEqual(["create_lead"]);
     // Bazada javob yo'q bo'lsa — PRD'dagi ma'muriyat telefoni iborasi
@@ -173,6 +173,43 @@ describe("POST /api/chat (Gemini rejimi)", () => {
     expect(prisma.chatMessage.create).toHaveBeenCalledWith({
       data: expect.objectContaining({ role: "ASSISTANT", content: expect.stringContaining("band") }),
     });
+  });
+
+  it("bitta suhbatda xuddi shu bola uchun ikkinchi ariza yaratilmaydi", async () => {
+    streamText.mockReturnValue(fakeStream(["OK"]));
+    await POST(request({ locale: "uz", messages: [{ role: "user", content: "Ha, yozib qóying" }] }));
+    const { execute } = streamText.mock.calls[0][0].tools.create_lead;
+    prisma.chatSession.findUnique.mockResolvedValue({
+      lead: { ticketNumber: "SK-1049", phone: "+998 90 000 00 02", childFullName: "Test Karimova" },
+    });
+    const input = { childFullName: "test karimova", phone: "90 000 00 02", address: "Yunusobod", childAge: "3", preferredLanguage: "UZ" };
+    expect(await execute(input, {})).toEqual({ ok: true, ticketNumber: "SK-1049", alreadySaved: true });
+    expect(createLead).not.toHaveBeenCalled();
+    // Boshqa bola — yangi ariza
+    createLead.mockResolvedValue({ ticketNumber: "SK-1051" });
+    expect(await execute({ ...input, childFullName: "Test Aka" }, {})).toEqual({ ok: true, ticketNumber: "SK-1051" });
+  });
+
+  it("ariza saqlangandan keyin javob uzilsa — ota-onaga ariza raqami baribir aytiladi", async () => {
+    createLead.mockResolvedValue({ ticketNumber: "SK-1077" });
+    // Model avval create_lead vositasini chaqiradi, keyin Google 503 qaytaradi
+    streamText.mockImplementation((args) => ({
+      fullStream: new ReadableStream({
+        async start(c) {
+          await args.tools.create_lead.execute(
+            { childFullName: "Test Bola", phone: "+998 90 000 00 01", address: "Çilonzor", childAge: "4", preferredLanguage: "UZ" },
+            {},
+          );
+          c.enqueue({ type: "text-delta", text: "Arizangiz qabul" });
+          c.enqueue({ type: "error", error: new Error("503 high demand") });
+          c.close();
+        },
+      }),
+    }));
+    const res = await POST(request({ locale: "uz", messages: [{ role: "user", content: "Ha, tóǵri, yozib qóying" }] }));
+    const text = await res.text();
+    expect(text).toContain("#SK-1077");
+    expect(text).not.toContain("band");
   });
 
   it("javobning yarmida uzilsa — boshlangan matndan keyin xabar qo'shiladi", async () => {

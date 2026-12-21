@@ -16,7 +16,11 @@ export function suggestGroup<T extends GroupRange>(groups: T[], months: number):
  * "2 years", "1 yil 6 oy", "18 oy" / "18 месяцев" / "18 months". Tushunilmasa — null.
  */
 export function parseAgeYears(text: string): number | null {
-  const s = text.toLowerCase().replace(/(\d),(\d)/g, "$1.$2");
+  // "3 yarim", "3 с половиной", "3 and a half" → 3.5
+  const s = text
+    .toLowerCase()
+    .replace(/(\d),(\d)/g, "$1.$2")
+    .replace(/(\d+)\s*(yarim|с половиной|and a half|½)/g, (_, n: string) => `${Number(n) + 0.5}`);
   const nums = [...s.matchAll(/\d+(?:\.\d+)?/g)].map((m) => Number(m[0]));
   if (!nums.length) return null;
   const monthWord = /(oy|мес|month)/;

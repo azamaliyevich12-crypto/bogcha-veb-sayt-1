@@ -9,11 +9,12 @@ export const isAiStreamFailure = (part: StreamPart) => part.type === "error" || 
 /**
  * `streamText(...).fullStream` dan faqat matnni oladi.
  * Xato bo'lsa yoki model umuman matn qaytarmasa — `fallbackText` qo'shiladi
+ * (funksiya bo'lsa, xato paytida chaqiriladi: masalan, ariza yaratilganini hisobga olish uchun)
  * va `onFallback` chaqiriladi (masalan, suhbat tarixiga saqlash uchun).
  */
 export function safeTextStream(
   parts: AsyncIterable<StreamPart>,
-  fallbackText: string,
+  fallbackText: string | (() => string),
   onFallback?: (text: string, partial: string) => unknown,
 ): ReadableStream<string> {
   const iterator = parts[Symbol.asyncIterator]();
@@ -33,8 +34,9 @@ export function safeTextStream(
         }
         if (step.done) {
           if (failed || !sent.trim()) {
-            controller.enqueue(sent.trim() ? `\n\n${fallbackText}` : fallbackText);
-            await onFallback?.(fallbackText, sent);
+            const reply = typeof fallbackText === "function" ? fallbackText() : fallbackText;
+            controller.enqueue(sent.trim() ? `\n\n${reply}` : reply);
+            await onFallback?.(reply, sent);
           }
           controller.close();
           return;

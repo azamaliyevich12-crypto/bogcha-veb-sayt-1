@@ -46,6 +46,13 @@ export const AI_BUSY_REPLY: Record<Lang, string> = {
   EN: "Our AI assistant is busy right now. Please try again in a moment or contact us by phone: {phone}.",
 };
 
+/** Ariza saqlangan, lekin Gemini javobi uzilgan bo'lsa: ota-ona ariza raqamini baribir bilsin */
+export const LEAD_SAVED_REPLY: Record<Lang, string> = {
+  UZ: "Arizangiz qabul qilindi! Ariza raqami: #{ticket}. Menejerimiz iş vaqtida 15 daqiqa içida siz bilan boǵlanadi.",
+  RU: "Ваша заявка принята! Номер заявки: #{ticket}. Менеджер свяжется с вами в течение 15 минут в рабочее время.",
+  EN: "Your application has been received! Application ID: #{ticket}. A manager will contact you within 15 minutes during working hours.",
+};
+
 const dayNames = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 /** Ixtiyoriy uch tilli maydon: bo'sh bo'lsa, promptga umuman qo'shilmaydi */
@@ -107,7 +114,7 @@ STYLE
 ENROLLMENT AND TOURS (lead capture)
 - Required: the child's first and last name, the parent's phone number (Uzbek format +998 XX XXX XX XX), the home address (district, mahalla or street, e.g. "Çilonzor tumani, 9-kvartal") and the child's age. Optional: the parent's name, Telegram username, notes (allergies, preferred tour time).
 - Ask only for the details that are still missing, all in one message.
-- Before saving, briefly repeat the details and ask the parent to confirm. Only after they confirm, call the create_lead tool.
+- Before saving, ALWAYS repeat the details in a short list and ask the parent to confirm, even if they gave everything in one message. Call the create_lead tool only in your reply to their confirmation ("ha", "да", "yes"), and only once per child.
 - After the tool succeeds, give the parent the application ID (e.g. #SK-1042) and say that a manager will contact them within 15 minutes during working hours.
 - If the tool returns an error, apologise and suggest the website form or calling ${s.phonePrimary}.
 

@@ -55,3 +55,12 @@ describe("parseAgeYears (AI chatdagi yosh matni)", () => {
     expect(parseAgeYears("25 years")).toBeNull();
   });
 });
+
+describe("parseAgeYears: yarim yosh", () => {
+  it('"3 yarim", "2 с половиной", "4 and a half" → .5', () => {
+    expect(parseAgeYears("3 yarim yoşda")).toBe(3.5);
+    expect(parseAgeYears("3 yarim")).toBe(3.5);
+    expect(parseAgeYears("2 с половиной года")).toBe(2.5);
+    expect(parseAgeYears("4 and a half years")).toBe(4.5);
+  });
+});

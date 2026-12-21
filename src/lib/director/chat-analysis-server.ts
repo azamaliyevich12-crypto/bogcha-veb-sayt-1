@@ -2,10 +2,10 @@ import "server-only";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { generateText, Output } from "ai";
 import { z } from "zod";
+import { geminiModelId } from "@/lib/gemini";
 import { prisma } from "@/lib/prisma";
 import { analyzeHeuristic, SENTIMENTS, TOPICS, type ChatAnalysis, type ChatLine } from "./chat-analysis";
 
-const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
 
 const analysisSchema = z.object({
   sentiment: z.enum(SENTIMENTS).describe("Parent's attitude: POSITIVE (interested/grateful), NEUTRAL (just asking), NEGATIVE (unhappy about price, no spots or the AI answers)"),
@@ -21,7 +21,7 @@ async function analyzeWithGemini(lines: ChatLine[], apiKey: string): Promise<Cha
     .map((l) => `${l.role === "USER" ? "PARENT" : "ASSISTANT"}: ${l.content.slice(0, 800)}`)
     .join("\n");
   const { output } = await generateText({
-    model: google(process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL),
+    model: google(geminiModelId()),
     output: Output.object({ schema: analysisSchema }),
     temperature: 0,
     instructions:

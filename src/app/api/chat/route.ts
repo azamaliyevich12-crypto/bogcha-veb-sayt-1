@@ -4,17 +4,16 @@ import { after } from "next/server";
 import { z } from "zod";
 import { parseAgeYears } from "@/lib/age";
 import { safeTextStream } from "@/lib/ai-stream";
-import { AI_BUSY_REPLY, buildSystemPrompt, detectLangStrict, fallbackAnswer, getKnowledge } from "@/lib/knowledge";
+import { geminiModelId } from "@/lib/gemini";
+import { AI_BUSY_REPLY, LEAD_SAVED_REPLY, buildSystemPrompt, detectLangStrict, fallbackAnswer, getKnowledge } from "@/lib/knowledge";
 import { analyzeChatSession } from "@/lib/director/chat-analysis-server";
 import { createLead } from "@/lib/leads";
 import { toLang, type Lang } from "@/lib/locale";
-import { isValidUzPhone } from "@/lib/phone";
+import { isValidUzPhone, phoneDigits } from "@/lib/phone";
 import { prisma } from "@/lib/prisma";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { newUzbekLatinStream, toNewUzbekLatin } from "@/lib/uz-alphabet";
 
-/** PRD: gemini-2.5-flash. Boshqa modelga o'tish uchun GEMINI_MODEL ni o'zgartiring. */
-const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
 
 const bodySchema = z.object({
   messages: z
@@ -84,9 +83,11 @@ export async function POST(request: Request) {
   }
 
   const uzbekReply = messageLang === "UZ";
+  // Shu so'rovda chat orqali yaratilgan ariza (javob uzilsa ham raqami aytiladi)
+  let createdTicket: string | null = null;
   const google = createGoogleGenerativeAI({ apiKey });
   const result = streamText({
-    model: google(process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL),
+    model: google(geminiModelId()),
     instructions: buildSystemPrompt(knowledge, siteLang),
     messages: messages.slice(-20),
     temperature: 0.3,
@@ -96,7 +97,7 @@ export async function POST(request: Request) {
       // Gemini PRD 3.2: chat ichida ro'yxatga olish
       create_lead: tool({
         description:
-          "Save an enrollment application (or a free tour booking) for the kindergarten. Call ONLY after the parent has confirmed all details. Returns the application ID (#SK-xxxx).",
+          "Save an enrollment application (or a free tour booking) for the kindergarten. Call ONLY after the parent replied 'yes' to your summary of the details in a previous message, never in the same reply where you first receive them. Call it once per child. Returns the application ID (#SK-xxxx).",
         inputSchema: z.object({
           childFullName: z.string().min(3).describe("Child's first and last name (required)"),
           phone: z.string().describe("Parent's phone number, Uzbek format, e.g. +998 90 123 45 67 (required)"),
@@ -116,6 +117,20 @@ export async function POST(request: Request) {
             // "90 123 45 67" ham qabul qilinadi — createLead uni +998 ko'rinishiga keltiradi
             return { ok: false, error: "Invalid phone number. Ask the parent for a valid +998 XX XXX XX XX number." };
           }
+          // Bitta suhbatda xuddi shu bola uchun ikkinchi ariza yaratilmaydi (model vositani qayta chaqirsa)
+          const previous = await prisma.chatSession.findUnique({
+            where: { id: session.id },
+            select: { lead: { select: { ticketNumber: true, phone: true, childFullName: true } } },
+          });
+          const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+          if (
+            previous?.lead?.ticketNumber &&
+            phoneDigits(previous.lead.phone) === phoneDigits(input.phone) &&
+            same(previous.lead.childFullName, input.childFullName)
+          ) {
+            createdTicket = previous.lead.ticketNumber;
+            return { ok: true, ticketNumber: previous.lead.ticketNumber, alreadySaved: true };
+          }
           const ageYears = parseAgeYears(input.childAge);
           // Yosh tushunilmasa ham ariza yo'qolmaydi: asl matn izohga yoziladi
           const notes = [input.notes, ageYears == null ? `Yoşi: ${input.childAge}` : null].filter(Boolean).join("\n");
@@ -133,6 +148,7 @@ export async function POST(request: Request) {
               source: "AI_CHAT",
               chatSessionId: session.id,
             });
+            createdTicket = lead.ticketNumber;
             return { ok: true, ticketNumber: lead.ticketNumber };
           } catch (err) {
             console.error("AI chat arizasi saqlanmadi:", err);
@@ -154,7 +170,9 @@ export async function POST(request: Request) {
 
   // Gemini xato bersa (429, tarmoq) — ota-onaga tushunarli xabar (Gemini PRD 6)
   const busy = AI_BUSY_REPLY[messageLang].replace("{phone}", knowledge.settings.phonePrimary);
-  const text = safeTextStream(result.fullStream, busy, (reply, partial) =>
+  const fallback = () =>
+    createdTicket ? LEAD_SAVED_REPLY[messageLang].replace("{ticket}", createdTicket) : busy;
+  const text = safeTextStream(result.fullStream, fallback, (reply, partial) =>
     saveAnswer(partial.trim() ? `${uzbekReply ? toNewUzbekLatin(partial) : partial}\n\n${reply}` : reply, messageLang),
   );
   // O'zbekcha javoblar har doim yangi alifboda bo'lishi shart (PRD) — model eski yozuvni ishlatsa ham tuzatamiz

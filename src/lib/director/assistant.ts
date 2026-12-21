@@ -5,6 +5,7 @@ import { io } from "next/cache";
 import { z } from "zod";
 import { getAdminLocale } from "@/lib/admin/i18n";
 import { safeTextStream } from "@/lib/ai-stream";
+import { geminiModelId } from "@/lib/gemini";
 import { toLang, type Lang } from "@/lib/locale";
 import { rateLimit } from "@/lib/rate-limit";
 import { newUzbekLatinStream } from "@/lib/uz-alphabet";
@@ -12,7 +13,6 @@ import { directorOrError } from "./auth";
 import { copilotFallback, copilotSystemPrompt, questionLang } from "./copilot";
 import { buildSnapshot } from "./snapshot";
 
-const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
 
 const bodySchema = z.object({
   messages: z
@@ -56,7 +56,7 @@ export async function handleDirectorAssistant(request: Request): Promise<Respons
 
   const google = createGoogleGenerativeAI({ apiKey });
   const result = streamText({
-    model: google(process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL),
+    model: google(geminiModelId()),
     instructions: copilotSystemPrompt(snapshot, toLang(locale)),
     messages: messages.slice(-12),
     temperature: 0.2,

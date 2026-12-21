@@ -44,7 +44,7 @@ Production: `npm run build && npm start`. Serverda migratsiyalar uchun `npm run 
 | `DATABASE_URL` | PostgreSQL ulanish manzili (majburiy) |
 | `NEXT_PUBLIC_SITE_URL` | Saytning ochiq manzili, masalan `https://smartkids.uz` (sitemap, canonical va OG rasm uchun) |
 | `GEMINI_API_KEY` | AI maslahatchi uchun Google AI Studio kaliti (https://aistudio.google.com/apikey, tekin). Bo‘sh bo‘lsa, chat bilimlar bazasidan oddiy qidiruv orqali javob beradi, mavzu cheklovi u yerda ham ishlaydi (chat ichida ariza yaratish faqat AI bilan) |
-| `GEMINI_MODEL` | Standart qiymat: `gemini-2.5-flash` |
+| `GEMINI_MODEL` | Standart qiymat: `gemini-3.5-flash-lite` (PRD’dagi `gemini-2.5-flash` yangi kalitlar uchun endi ochiq emas) |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ADMIN_CHAT_ID` | Yangi ariza tushganda adminga Telegram xabari (ixtiyoriy) |
 | `LEAD_WEBHOOK_URL` | Yangi ariza JSON ko‘rinishida yuboriladigan manzil (ixtiyoriy) |
 | `ADMIN_SECRET` | Admin panel sessiyasi (JWT) va kirish kodlari xeshi uchun maxfiy kalit, kamida 32 belgi (majburiy). Yaratish: `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`. O‘zgartirilsa, barcha sessiyalar va kodlar bekor bo‘ladi |
