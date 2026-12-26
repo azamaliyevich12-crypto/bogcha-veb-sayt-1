@@ -36,6 +36,7 @@ export type LeadView = {
   status: Status;
   childFullName: string;
   childAge: number | null;
+  childGender: "BOY" | "GIRL" | null;
   phone: string;
   address: string;
   parentName: string | null;
@@ -206,6 +207,7 @@ export function LeadCard({ lead, history = [] }: { lead: LeadView; history?: Lea
           </h3>
           <p className="mt-0.5 text-sm text-slate-600">
             {lead.childAge != null && <>{t("leads.age", { age: formatAdminNumber(lead.childAge, locale, 1) })} · </>}
+            {lead.childGender && <>{t(`leads.genders.${lead.childGender}`)} · </>}
             {groupName ?? t("leads.noGroup")}
           </p>
         </div>

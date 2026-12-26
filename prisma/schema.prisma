@@ -38,6 +38,11 @@ enum LeadSource {
   TELEGRAM_BOT
 }
 
+enum ChildGender {
+  BOY
+  GIRL
+}
+
 enum ChatRole {
   USER
   ASSISTANT
@@ -61,6 +66,8 @@ model Lead {
   childBirthDate    DateTime?     @db.Date
   /// Bolaning yoshi (yil), masalan 1.5 yoki 4
   childAge          Float?
+  /// Yangi arizalarda majburiy; eski arizalarda bo'sh bo'lishi mumkin
+  childGender       ChildGender?
   groupId           String?
   group             AgeGroup?     @relation(fields: [groupId], references: [id], onDelete: SetNull)
   /// Menejer ota-ona bilan shu tilda gaplashadi
@@ -240,6 +247,23 @@ model ChatSession {
   updatedAt    DateTime       @updatedAt
 
   @@index([createdAt])
+}
+
+/// Telegram bot foydalanuvchilari (ota-onalar): tanlangan til va boshlangan ariza qoralamasi
+model TelegramUser {
+  /// Telegram foydalanuvchi ID si (matn ko'rinishida)
+  telegramId    String   @id
+  /// Hali til tanlanmagan bo'lsa — null
+  language      Lang?
+  /// Ariza so'rovnomasining joriy bosqichi (bot qayta ishga tushsa ham davom etadi)
+  step          String?
+  draft         Json?
+  /// AI bilan joriy suhbat (ChatSession.id)
+  chatSessionId String?
+  /// Webhook: oxirgi ishlangan xabar (Telegram uni qayta yuborsa, ikkinchi marta javob berilmaydi)
+  lastUpdateId  BigInt?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 }
 
 enum ChatSentiment {

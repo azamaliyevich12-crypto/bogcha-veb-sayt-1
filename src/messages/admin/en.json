@@ -149,6 +149,10 @@
     "phone": "Phone",
     "address": "Address",
     "age": "{age} y.o.",
+    "genders": {
+      "BOY": "boy",
+      "GIRL": "girl"
+    },
     "group": "Group",
     "noGroup": "No group",
     "langBadge": "Speak in: {lang}",
@@ -178,6 +182,7 @@
       "child": "Child's full name",
       "birthDate": "Date of birth",
       "age": "Age (years)",
+      "gender": "Gender",
       "group": "Group",
       "phone": "Phone",
       "address": "Address",

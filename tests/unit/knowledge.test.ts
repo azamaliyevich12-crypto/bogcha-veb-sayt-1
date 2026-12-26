@@ -117,7 +117,7 @@ describe("buildSystemPrompt", () => {
   });
 
   it("chatda ariza uchun PRD'dagi majburiy maydonlarni so'raydi", () => {
-    expect(prompt).toMatch(/Required: the child's first and last name, the parent's phone number .* the home address .* and the child's age/);
+    expect(prompt).toMatch(/Required: the child's first and last name,.*phone number.*home address.*age.*gender.*parent's name\. ALL SIX are mandatory/);
     expect(prompt).toContain("within 15 minutes");
   });
 });

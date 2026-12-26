@@ -20,7 +20,7 @@ export async function GET(request: Request) {
   });
 
   const columns = [
-    "ticket", "createdAt", "type", "status", "child", "birthDate", "age", "group", "phone",
+    "ticket", "createdAt", "type", "status", "child", "birthDate", "age", "gender", "group", "phone",
     "address", "parent", "telegram", "language", "source", "notes", "callNotes", "nextCallAt",
   ] as const;
   const groupName = { uz: "nameUz", ru: "nameRu", en: "nameEn" } as const;
@@ -33,6 +33,7 @@ export async function GET(request: Request) {
     l.childFullName,
     l.childBirthDate ? l.childBirthDate.toISOString().slice(0, 10) : "",
     l.childAge != null ? String(l.childAge).replace(".", ",") : "",
+    l.childGender ? t(`leads.genders.${l.childGender}`) : "",
     l.group?.[groupName[locale]] ?? "",
     l.phone,
     l.address,

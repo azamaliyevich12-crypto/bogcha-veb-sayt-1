@@ -24,12 +24,16 @@ export type GroupView = {
 
 export type SiteData = Awaited<ReturnType<typeof getSiteData>>;
 
-/** Bog'cha haqidagi barcha faol ma'lumotlar, tanlangan tilda. */
+/** Bog'cha haqidagi barcha faol ma'lumotlar, tanlangan tilda (sayt uchun keshlangan). */
 export async function getSiteData(locale: Locale) {
   "use cache";
   cacheTag(SITE_DATA_TAG);
   cacheLife("minutes");
+  return loadSiteData(locale);
+}
 
+/** Keshsiz o'qish: Telegram bot alohida jarayon, Next.js keshi unda ishlamaydi */
+export async function loadSiteData(locale: Locale) {
   const [settings, groups, schedule, menu, testimonials, faq, gallery] = await Promise.all([
     prisma.siteSettings.findUnique({ where: { id: 1 } }),
     prisma.ageGroup.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }),

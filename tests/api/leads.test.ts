@@ -24,6 +24,8 @@ const valid = {
   childFullName: "Karimov Amir",
   phone: "+998 90 123 45 67",
   address: "Yunusobod tumani, 4-mavze",
+  parentName: "Dilnoza",
+  childGender: "BOY",
   childBirthDate: birthDate,
   locale: "ru",
 };
@@ -45,6 +47,8 @@ describe("POST /api/leads", () => {
         address: "Yunusobod tumani, 4-mavze",
         preferredLanguage: "RU",
         source: "WEBSITE_FORM",
+        childGender: "BOY",
+        parentName: "Dilnoza",
         childBirthDate: new Date(birthDate),
       }),
     );

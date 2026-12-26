@@ -15,17 +15,22 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "npm run lint && tsc --noEmit && npm test",
-    "admin:code": "tsx scripts/admin-code.ts"
+    "admin:code": "tsx scripts/admin-code.ts",
+    "bot:dev": "tsx watch --conditions=react-server --env-file-if-exists=.env src/bot/index.ts",
+    "bot:start": "tsx --conditions=react-server --env-file-if-exists=.env src/bot/index.ts",
+    "bot:webhook": "tsx --conditions=react-server --env-file-if-exists=.env src/bot/webhook-cli.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.141",
     "@fontsource/nunito": "^5.3.1",
+    "@grammyjs/runner": "^2.0.3",
     "@hookform/resolvers": "^7.0.21",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "ai": "^7.1.7",
     "clsx": "^2.1.1",
     "framer-motion": "^15.0.3",
+    "grammy": "^1.48.0",
     "jose": "^6.3.1",
     "lucide-react": "^1.93.0",
     "next": "16.5.2",
@@ -37,6 +42,7 @@
     "recharts": "^3.11.3",
     "server-only": "^0.0.1",
     "tailwind-merge": "^3.7.3",
+    "tsx": "^4.23.16",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -55,7 +61,6 @@
     "jsdom": "^31.3.0",
     "prisma": "^7.10.1",
     "tailwindcss": "4.3.3",
-    "tsx": "^4.23.16",
     "typescript": "^5",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^5.1.2"

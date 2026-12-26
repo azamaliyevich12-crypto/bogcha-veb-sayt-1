@@ -1,20 +1,21 @@
 # SmartKids — bolalar bog‘chasi veb-sayti va AI maslahatchi
 
 3 tilli (O‘zbek, Rus, Ingliz) zamonaviy bog‘cha sayti: onlayn ariza, ekskursiyaga yozilish va bog‘cha ma’lumotlari asosida javob beradigan AI maslahatchi.
-Talablar: [PRD v1.3](./bolalar-bog-chasi-veb-sayti-va-ai-maslahatchi-prd.md) (1-bosqich: veb-sayt + Gemini AI) va [Admin panel PRD v1.2](./bolalar-bog-chasi-admin-paneli-prd.md) (2-bosqich).
+Talablar: [PRD v1.3](./bolalar-bog-chasi-veb-sayti-va-ai-maslahatchi-prd.md) (1-bosqich: veb-sayt + Gemini AI) va [Admin panel PRD v1.2](./bolalar-bog-chasi-admin-paneli-prd.md) (2-bosqich), [Telegram bot PRD](./telegram-bot-prd.md) (4-bosqich).
 
 ## Imkoniyatlar
 
 - **3 til** — `/uz`, `/ru`, `/en` (next-intl). Interfeys matnlari `src/messages/*.json` fayllarida, bog‘cha kontenti esa bazada, har bir til uchun alohida maydonlarda saqlanadi.
 - **Yangi o‘zbek lotin alifbosi** — saytdagi barcha o‘zbekcha matnlar, seed ma’lumotlar va AI javoblari `ş`, `ç`, `ó`, `ǵ` harflari bilan yoziladi. Konvertor: `src/lib/uz-alphabet.ts` (`toNewUzbekLatin`). AI eski yozuvda javob bersa ham, o‘zbekcha javob oqim davomida avtomatik o‘tkaziladi. Nunito shriftida `ǵ` yo‘q, shuning uchun bu harf Inter shriftidan olinadi.
 - **Bosh sahifa** — Hero, Afzalliklar, Yosh guruhlari (interaktiv tablar), Kun tartibi va haftalik menyu, Narxlar, Galereya (lightbox), Ota-onalar fikrlari (karusel), FAQ (akkordeon), xarita bilan Footer.
-- **Onlayn ariza** — modal oyna, validatsiya (Zod + React Hook Form). Majburiy maydonlar: bolaning ism-familiyasi, telefon (`+998` maskasi), yashash manzili va tug‘ilgan sana; ota-ona ismi, Telegram va izoh ixtiyoriy. Guruh yoshga qarab avtomatik tanlanadi, har bir arizaga `SK-1001` ko‘rinishidagi raqam beriladi.
+- **Onlayn ariza** — modal oyna, validatsiya (Zod + React Hook Form). Majburiy maydonlar: bolaning ism-familiyasi, jinsi, tug‘ilgan sanasi, ota-ona ismi, telefon (`+998` maskasi) va yashash manzili; Telegram va izoh ixtiyoriy. Guruh yoshga qarab avtomatik tanlanadi, har bir arizaga `SK-1001` ko‘rinishidagi raqam beriladi.
 - **AI maslahatchi (Google Gemini)** — o‘ng pastki burchakdagi chat. Javoblar faqat bazadagi ma’lumotlar asosida, savol berilgan tilda qaytadi. **Qat’iy mavzu cheklovi:** bog‘chaga aloqasi yo‘q savollarga (kod, matematika, ob-havo va h.k.) PRD’dagi rad javobi qaytariladi. Ota-ona so‘rasa, chatning o‘zida ariza yaratadi (`create_lead` tool, `#SK-xxxx` raqami bilan). Bir IP dan daqiqasiga 10 tagacha xabar; Gemini xato bersa yoki limitga tushsa, ota-onaga “AI maslahatçimiz band” xabari va telefon raqami chiqadi ([Gemini PRD](./gemini-ai-ulash-va-o-qitish-prd.md)).
 - **SEO** — `sitemap.xml` (hreflang bilan), `robots.txt`, har bir til uchun canonical va alternate havolalar, ijtimoiy tarmoqlar uchun tilga mos OG rasm (`/uz/opengraph-image`), schema.org `ChildCare` va `FAQPage` JSON-LD, manifest va ikonkalar.
 - **Xato sahifalari** — 3 tilli 404 va xato sahifalari.
 - **Kirish qulayligi va xavfsizlik** — axe (WCAG 2.1 AA) bo‘yicha tekshirilgan ranglar va ARIA, “Asosiy kontentga o‘tish” havolasi, xavfsizlik HTTP sarlavhalari.
 - **Admin panel (`/admin`)** — menejerlar uchun 3 tilli boshqaruv paneli (pastda batafsil).
-- **Keyingi bosqichlarga tayyor** — Telegram'ga bildirishnoma va webhook, ochiq `GET /api/public/info` API, suhbatlar tarixi bazada saqlanadi.
+- **Telegram bot** — sayt bilan bitta baza va bitta AI (pastda batafsil).
+- **Integratsiyalar** — har bir yangi ariza haqida adminga Telegram xabari va webhook, ochiq `GET /api/public/info` API, suhbatlar tarixi bazada saqlanadi.
 
 ## Texnologiyalar
 
@@ -45,7 +46,8 @@ Production: `npm run build && npm start`. Serverda migratsiyalar uchun `npm run 
 | `NEXT_PUBLIC_SITE_URL` | Saytning ochiq manzili, masalan `https://smartkids.uz` (sitemap, canonical va OG rasm uchun) |
 | `GEMINI_API_KEY` | AI maslahatchi uchun Google AI Studio kaliti (https://aistudio.google.com/apikey, tekin). Bo‘sh bo‘lsa, chat bilimlar bazasidan oddiy qidiruv orqali javob beradi, mavzu cheklovi u yerda ham ishlaydi (chat ichida ariza yaratish faqat AI bilan) |
 | `GEMINI_MODEL` | Standart qiymat: `gemini-3.5-flash-lite` (PRD’dagi `gemini-2.5-flash` yangi kalitlar uchun endi ochiq emas) |
-| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ADMIN_CHAT_ID` | Yangi ariza tushganda adminga Telegram xabari (ixtiyoriy) |
+| `TELEGRAM_BOT_TOKEN` | Telegram bot tokeni (@BotFather beradi). Bot va adminga xabarnoma uchun kerak |
+| `TELEGRAM_ADMIN_CHAT_ID` | Yangi arizalar haqida xabar boradigan chat yoki guruh ID si. Bilish uchun botga `/id` yozing |
 | `LEAD_WEBHOOK_URL` | Yangi ariza JSON ko‘rinishida yuboriladigan manzil (ixtiyoriy) |
 | `ADMIN_SECRET` | Admin panel sessiyasi (JWT) va kirish kodlari xeshi uchun maxfiy kalit, kamida 32 belgi (majburiy). Yaratish: `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`. O‘zgartirilsa, barcha sessiyalar va kodlar bekor bo‘ladi |
 
@@ -70,6 +72,30 @@ npm run admin:code -- disable <id>                              # kodni o'chiris
 
 Yaratilgan kod faqat bir marta ko‘rsatiladi — uni egasiga bering.
 
+## Telegram bot
+
+Kod `src/bot/` da ([grammY](https://grammy.dev)). Kompyuterda bot alohida jarayon bo‘lib ishlaydi (Long Polling), Vercel’da esa saytning o‘zida webhook orqali (`src/bot/webhook.ts`). Ikkalasida ham mantiq bitta: o‘sha bazani, o‘sha AI maslahatchini (`src/lib/advisor.ts`) va o‘sha tekshiruvlarni ishlatadi.
+
+1. Telegram’da [@BotFather](https://t.me/BotFather) ga `/newbot` yozing va bergan tokenini `.env` dagi `TELEGRAM_BOT_TOKEN` ga qo‘ying.
+2. `npm run bot:dev` (kod o‘zgarsa qayta ishga tushadi) yoki `npm run bot:start` (doimiy).
+3. Botga (yoki bot qo‘shilgan adminlar guruhiga) `/id` yozing, chiqqan raqamni `TELEGRAM_ADMIN_CHAT_ID` ga qo‘ying, so‘ng bot va saytni qayta ishga tushiring.
+
+- **Til** — `/start` da tanlanadi va `TelegramUser` jadvalida eslab qolinadi.
+- **Menyu** — AI maslahatchi, ro‘yxatdan o‘tish, menyu va kun tartibi, bog‘cha haqida, ariza holati, tilni o‘zgartirish. Menyudan tashqari har qanday matnga AI javob beradi (daqiqasiga 10 tagacha xabar).
+- **Ariza (“Róyxatga yozdiriş”)** — ota-ona ma’lumotlarni istalgan tartibda, bitta yoki bir necha xabarda yozadi; Gemini ularni ajratib oladi (`src/bot/extract.ts`), bot yetishmaganini so‘raydi va hammasi to‘lmaguncha oldinga o‘tmaydi. Gemini ishlamasa, bittalab so‘raydi. Jins ismga qarab taxmin qilinmaydi. Tasdiqlangach `TELEGRAM_BOT` manbasi bilan saqlanadi. Qoralama bazada turadi, bot qayta ishga tushsa ham yo‘qolmaydi. Shu telefon va bola uchun ariza bo‘lsa, yangisi yaratilmaydi.
+- **Ariza holati** — raqam bo‘yicha faqat holat va sana ko‘rsatiladi. Raqamlar ketma-ket bo‘lgani uchun ism va telefon chiqarilmaydi.
+- Guruhda bot faqat `/id` ga javob beradi. Bitta token bilan bir vaqtda faqat bitta bot jarayoni ishlashi mumkin.
+
+### Vercel’ga joylash (sayt va bot birga)
+
+1. **Baza.** Internetdagi PostgreSQL oching (masalan, Supabase) va jadvallarni yarating: shu terminalda `DATABASE_URL` ga uning *session pooler* (5432-port) manzilini berib `npm run db:deploy`, so‘ng ma’lumotlarni ko‘chiring yoki `npm run db:seed`. Bu build’dan oldin qilinadi: build paytida sahifalar bazadan o‘qiladi.
+2. **Vercel.** GitHub repozitoriyni import qiling va muhit o‘zgaruvchilarini kiriting: `DATABASE_URL` (*transaction pooler*, 6543-port), `GEMINI_API_KEY`, `GEMINI_MODEL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ADMIN_CHAT_ID`, `ADMIN_SECRET`, `NEXT_PUBLIC_SITE_URL` (saytning https manzili).
+3. **Botni ulash.** Kompyuterdagi botni to‘xtating (Ctrl+C), keyin `npm run bot:webhook -- set https://sayt-manzili`. `.env` dagi token Vercel’dagi bilan bir xil bo‘lishi kerak. Buyruq avval sayt tayyorligini tekshiradi.
+
+`npm run bot:webhook -- info` holatni va oxirgi xatoni ko‘rsatadi, `-- delete` uzadi. Webhook ulangan paytda `npm run bot:dev` ishga tushmaydi, internetdagi bot bexosdan o‘chib qolmasligi uchun. Token yangilansa, `set` ni qayta bajaring.
+
+So‘rov Telegramdan kelgani maxfiy sarlavha bilan tekshiriladi (tokendan hisoblanadi). Telegram xabarni qayta yuborsa, ikkinchi marta javob berilmaydi (`TelegramUser.lastUpdateId`).
+
 ## Boshliq paneli
 
 `/director` — faqat `SUPER_ADMIN` kodi bilan (`/director/login`). Oddiy admin kodi bilan kirilsa `403`. Til va sessiya admin panel bilan umumiy (365 kun, “Çiqiş” tugmasigacha). Boshliq ikkala panel o‘rtasida bir bosishda o‘tadi.
@@ -90,6 +116,7 @@ Yaratilgan kod faqat bir marta ko‘rsatiladi — uni egasiga bering.
 | --- | --- |
 | `POST /api/leads` | Veb-formadan yangi ariza. Javob: `{ "ticketNumber": "SK-1001" }` |
 | `POST /api/chat` | AI maslahatchi. Javob matn oqimi (streaming) ko‘rinishida, sessiya ID `X-Chat-Session-Id` sarlavhasida qaytadi. Limit: daqiqasiga 10 ta xabar (429) |
+| `POST /api/telegram/webhook` | Telegram xabarlari (Vercel). Faqat Telegramning maxfiy sarlavhasi bilan, aks holda `401` |
 | `GET /api/public/info?lang=uz\|ru\|en` | Bog‘cha haqidagi barcha faol ma’lumotlar tanlangan tilda |
 | `POST /api/admin/auth/login`, `POST /api/admin/auth/logout` | Admin kirish (`{ "code": "..." }`) va chiqish |
 | `GET /api/admin/leads`, `PATCH /api/admin/leads/[id]`, `GET /api/admin/leads/export` | Arizalar ro‘yxati (filtrlar: `q`, `status`, `lang`, `source`, `due`, `page`), qo‘ng‘iroq natijasi, CSV eksport |
@@ -107,14 +134,15 @@ Barcha `/api/admin/*` so‘rovlari sessiya talab qiladi (aks holda `401`); `/api
 ```
 prisma/
   schema.prisma        Lead, AgeGroup, DailySchedule, WeeklyMenu, KnowledgeBase,
-                       ChatSession/ChatMessage, SiteSettings, Testimonial, GalleryItem
+                       ChatSession/ChatMessage, SiteSettings, Testimonial, GalleryItem, TelegramUser
   seed.ts              3 tildagi namunaviy ma'lumotlar (20 ta savol-javob)
                        AdminAccessCode — kirish kodlari (xesh), AdminActivity — admin jurnali
 src/
   app/[locale]/        sayt sahifasi va layout
   app/admin/           admin panel (alohida root layout)
   app/director/        boshliq paneli (alohida root layout, forbidden.tsx — 403)
-  app/api/             leads, chat, public/info, admin/*
+  app/api/             leads, chat, telegram/webhook, public/info, admin/*
+  bot/                 Telegram bot (index.ts — kompyuterda, webhook.ts — Vercel’da ishga tushirish, create-bot.ts — mantiq, texts.ts — 3 til)
   components/          bo'limlar, ariza modali, chat vidjeti; admin/ — panel komponentlari
   i18n/                til marshrutlari (next-intl)
   lib/                 ma'lumotlar qatlami, validatsiya, AI bilimlar bazasi; admin/ — sessiya, kodlar, CRUD;

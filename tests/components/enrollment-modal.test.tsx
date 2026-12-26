@@ -51,8 +51,8 @@ describe("EnrollmentModal", () => {
     const { user } = await renderModal("ru");
     await user.click(screen.getByRole("button", { name: ru.form.submit }));
 
-    // Majburiy: bola ism-familiyasi, manzil, tug'ilgan sana (+ telefon)
-    expect(await screen.findAllByText(ru.form.errors.required)).toHaveLength(3);
+    // Majburiy: bola ism-familiyasi, jinsi, tug'ilgan sana, manzil, ota-ona ismi (+ telefon)
+    expect(await screen.findAllByText(ru.form.errors.required)).toHaveLength(5);
     expect(screen.getByText(ru.form.errors.phone)).toBeTruthy();
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -79,6 +79,8 @@ describe("EnrollmentModal", () => {
     const { user } = await renderModal("uz", { initialType: "TOUR" });
 
     await user.type(screen.getByLabelText(f.childFullName), "Karimov Amir");
+    await user.click(screen.getByRole("radio", { name: f.genderBoy }));
+    await user.type(screen.getByLabelText(f.parentName), "Dilnoza");
     await user.type(screen.getByLabelText(f.phone), "901234567");
     await user.type(screen.getByLabelText(f.address), "Çilonzor tumani, 9-kvartal");
     await user.type(screen.getByLabelText(f.childBirthDate), birthDateMonthsAgo(40));
@@ -91,6 +93,8 @@ describe("EnrollmentModal", () => {
     expect(JSON.parse(String(init?.body))).toMatchObject({
       type: "TOUR",
       childFullName: "Karimov Amir",
+      childGender: "BOY",
+      parentName: "Dilnoza",
       phone: "+998 90 123 45 67",
       address: "Çilonzor tumani, 9-kvartal",
       groupId: "junior",
@@ -103,6 +107,8 @@ describe("EnrollmentModal", () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 429 }));
     const { user } = await renderModal();
     await user.type(screen.getByLabelText(f.childFullName), "Karimov Amir");
+    await user.click(screen.getByRole("radio", { name: f.genderBoy }));
+    await user.type(screen.getByLabelText(f.parentName), "Dilnoza");
     await user.type(screen.getByLabelText(f.phone), "901234567");
     await user.type(screen.getByLabelText(f.address), "Çilonzor tumani, 9-kvartal");
     await user.type(screen.getByLabelText(f.childBirthDate), birthDateMonthsAgo(40));

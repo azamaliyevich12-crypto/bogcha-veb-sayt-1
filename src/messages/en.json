@@ -17,7 +17,7 @@
     "pricing": "Pricing",
     "gallery": "Gallery",
     "contact": "Contact",
-    "enroll": "Enroll now",
+    "enroll": "Enroll a child",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "language": "Language"
@@ -166,6 +166,9 @@
     "typeTour": "Book a tour",
     "childFullName": "Child’s full name",
     "childFullNamePlaceholder": "e.g. Amir Karimov",
+    "childGender": "Child’s gender",
+    "genderBoy": "Boy",
+    "genderGirl": "Girl",
     "address": "Home address",
     "addressPlaceholder": "e.g. Chilonzor district, block 9",
     "parentName": "Parent’s name",
@@ -190,7 +193,7 @@
     "errors": {
       "required": "Please fill in this field",
       "nameShort": "Enter at least 2 letters",
-      "childNameShort": "Enter the first and last name (at least 3 letters)",
+      "childNameShort": "Enter both the first and last name",
       "phone": "Enter the number as +998 XX XXX XX XX",
       "telegram": "A username is 5–32 Latin letters, digits or _",
       "birthDate": "The child must be between 1 and 8 years old",
@@ -209,6 +212,7 @@
     "placeholder": "Type your question...",
     "send": "Send",
     "quick": [
+      "I want to enroll my child",
       "What is the monthly fee?",
       "What documents are required?",
       "What’s on the daily menu?",

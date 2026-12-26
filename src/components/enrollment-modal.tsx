@@ -214,6 +214,35 @@ export function EnrollmentModal({ open, initialType = "ENROLLMENT", initialGroup
                     )}
                   </Field>
 
+                  <fieldset className="sm:col-span-2" aria-describedby={errors.childGender ? `${titleId}-gender` : undefined}>
+                    <legend className="mb-1.5 text-sm font-bold">{t("childGender")}</legend>
+                    <div className="grid grid-cols-2 gap-3">
+                      {(
+                        [
+                          ["BOY", t("genderBoy"), "👦"],
+                          ["GIRL", t("genderGirl"), "👧"],
+                        ] as const
+                      ).map(([value, label, emoji]) => (
+                        <label
+                          key={value}
+                          className={cn(
+                            "flex h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-white text-[15px] font-bold ring-1 transition-shadow has-checked:bg-sun-100 has-checked:ring-2 has-checked:ring-sun has-focus-visible:ring-2 has-focus-visible:ring-sky",
+                            errors.childGender ? "ring-berry" : "ring-ink/10",
+                          )}
+                        >
+                          <input type="radio" value={value} {...register("childGender")} className="sr-only" />
+                          <span aria-hidden>{emoji}</span>
+                          {label}
+                        </label>
+                      ))}
+                    </div>
+                    {errors.childGender && (
+                      <p id={`${titleId}-gender`} className="mt-1.5 text-sm font-medium text-berry-700">
+                        {err(errors.childGender)}
+                      </p>
+                    )}
+                  </fieldset>
+
                   <Field label={t("childBirthDate")} error={err(errors.childBirthDate)}>
                     {(p) => (
                       <input
@@ -262,7 +291,7 @@ export function EnrollmentModal({ open, initialType = "ENROLLMENT", initialGroup
                     )}
                   </Field>
 
-                  <Field label={t("parentName")} optional={tc("optional")} error={err(errors.parentName)}>
+                  <Field label={t("parentName")} error={err(errors.parentName)}>
                     {(p) => (
                       <input
                         {...p}

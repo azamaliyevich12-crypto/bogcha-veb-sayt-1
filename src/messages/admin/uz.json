@@ -149,6 +149,10 @@
     "phone": "Telefon",
     "address": "Manzil",
     "age": "{age} yoş",
+    "genders": {
+      "BOY": "óǵil bola",
+      "GIRL": "qiz bola"
+    },
     "group": "Guruh",
     "noGroup": "Guruhsiz",
     "langBadge": "Muloqot tili: {lang}",
@@ -178,6 +182,7 @@
       "child": "Bolaning ism-familiyasi",
       "birthDate": "Tuǵilgan sanasi",
       "age": "Yoşi",
+      "gender": "Jinsi",
       "group": "Guruh",
       "phone": "Telefon",
       "address": "Yaşaş manzili",

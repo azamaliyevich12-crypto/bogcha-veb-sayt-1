@@ -17,7 +17,7 @@
     "pricing": "Narxlar",
     "gallery": "Galereya",
     "contact": "Aloqa",
-    "enroll": "Róyxatdan ótiş",
+    "enroll": "Róyxatga yozdiriş",
     "openMenu": "Menyuni oçiş",
     "closeMenu": "Menyuni yopiş",
     "language": "Til"
@@ -166,6 +166,9 @@
     "typeTour": "Ekskursiyaga yoziliş",
     "childFullName": "Bolaning ism-familiyasi",
     "childFullNamePlaceholder": "Masalan: Karimov Amir",
+    "childGender": "Bola jinsi",
+    "genderBoy": "Óǵil bola",
+    "genderGirl": "Qiz bola",
     "address": "Yaşaş manzili",
     "addressPlaceholder": "Masalan: Çilonzor tumani, 9-kvartal",
     "parentName": "Ota-onaning ismi",
@@ -190,7 +193,7 @@
     "errors": {
       "required": "Bu maydonni tóldiring",
       "nameShort": "Kamida 2 ta harf kiriting",
-      "childNameShort": "Ism va familiyani kiriting (kamida 3 ta harf)",
+      "childNameShort": "Ism va familiyani tóliq kiriting",
       "phone": "Raqamni +998 XX XXX XX XX kórinişida kiriting",
       "telegram": "Username 5–32 ta lotin harfi, raqam yoki _ belgisidan iborat bóladi",
       "birthDate": "Bola yoşi 1 yoşdan 8 yoşgaça bólişi kerak",
@@ -209,6 +212,7 @@
     "placeholder": "Savolingizni yozing...",
     "send": "Yuboriş",
     "quick": [
+      "Farzandimni róyxatga yozdirmoqçiman",
       "Oylik tólov qança?",
       "Qanday hujjatlar kerak?",
       "Kunlik menyuda nimalar bor?",

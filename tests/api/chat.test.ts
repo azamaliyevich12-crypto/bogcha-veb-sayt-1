@@ -128,7 +128,7 @@ describe("POST /api/chat (Gemini rejimi)", () => {
   it("chatdagi ariza PRD'dagi maydonlar bilan saqlanadi", async () => {
     streamText.mockReturnValue(fakeStream(["OK"]));
     createLead.mockResolvedValue({ ticketNumber: "SK-1050" });
-    await POST(request({ locale: "ru", messages: [{ role: "user", content: "Хочу записать ребёнка" }] }));
+    await POST(request({ locale: "ru", messages: [{ role: "user", content: "Хочу записать сына" }] }));
     const { execute } = streamText.mock.calls[0][0].tools.create_lead;
 
     // Gemini PRD 3.2: childAge — matn, preferredLanguage — UZ | RU | EN
@@ -137,6 +137,8 @@ describe("POST /api/chat (Gemini rejimi)", () => {
       phone: "90 123 45 67",
       address: "Чиланзар, 9-квартал",
       childAge: "4 года",
+      childGender: "BOY",
+      parentName: "Анвар",
       preferredLanguage: "RU",
     };
     expect(await execute(input, {})).toEqual({ ok: true, ticketNumber: "SK-1050" });
@@ -153,6 +155,10 @@ describe("POST /api/chat (Gemini rejimi)", () => {
     );
 
     expect(await execute({ ...input, phone: "123" }, {})).toMatchObject({ ok: false });
+    // Ota-ona aytmagan jins (model taxmini) va familiyasiz ism qabul qilinmaydi
+    expect(await execute({ ...input, childGender: "GIRL" }, {})).toMatchObject({ ok: false });
+    expect(await execute({ ...input, childFullName: "Амир" }, {})).toMatchObject({ ok: false });
+    expect(createLead).toHaveBeenCalledTimes(1);
 
     // Yosh tushunilmasa ham ariza saqlanadi, asl matn izohga yoziladi
     createLead.mockClear();
@@ -177,12 +183,12 @@ describe("POST /api/chat (Gemini rejimi)", () => {
 
   it("bitta suhbatda xuddi shu bola uchun ikkinchi ariza yaratilmaydi", async () => {
     streamText.mockReturnValue(fakeStream(["OK"]));
-    await POST(request({ locale: "uz", messages: [{ role: "user", content: "Ha, yozib qóying" }] }));
+    await POST(request({ locale: "uz", messages: [{ role: "user", content: "Ha, óǵlimni yozib qóying" }] }));
     const { execute } = streamText.mock.calls[0][0].tools.create_lead;
     prisma.chatSession.findUnique.mockResolvedValue({
       lead: { ticketNumber: "SK-1049", phone: "+998 90 000 00 02", childFullName: "Test Karimova" },
     });
-    const input = { childFullName: "test karimova", phone: "90 000 00 02", address: "Yunusobod", childAge: "3", preferredLanguage: "UZ" };
+    const input = { childFullName: "test karimova", phone: "90 000 00 02", address: "Yunusobod", childAge: "3", childGender: "BOY", parentName: "Ota", preferredLanguage: "UZ" };
     expect(await execute(input, {})).toEqual({ ok: true, ticketNumber: "SK-1049", alreadySaved: true });
     expect(createLead).not.toHaveBeenCalled();
     // Boshqa bola — yangi ariza
@@ -197,7 +203,7 @@ describe("POST /api/chat (Gemini rejimi)", () => {
       fullStream: new ReadableStream({
         async start(c) {
           await args.tools.create_lead.execute(
-            { childFullName: "Test Bola", phone: "+998 90 000 00 01", address: "Çilonzor", childAge: "4", preferredLanguage: "UZ" },
+            { childFullName: "Test Bola", phone: "+998 90 000 00 01", address: "Çilonzor", childAge: "4", childGender: "BOY", parentName: "Ota", preferredLanguage: "UZ" },
             {},
           );
           c.enqueue({ type: "text-delta", text: "Arizangiz qabul" });
@@ -206,7 +212,7 @@ describe("POST /api/chat (Gemini rejimi)", () => {
         },
       }),
     }));
-    const res = await POST(request({ locale: "uz", messages: [{ role: "user", content: "Ha, tóǵri, yozib qóying" }] }));
+    const res = await POST(request({ locale: "uz", messages: [{ role: "user", content: "Ha, óǵlimni yozib qóying" }] }));
     const text = await res.text();
     expect(text).toContain("#SK-1077");
     expect(text).not.toContain("band");

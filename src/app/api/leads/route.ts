@@ -24,6 +24,7 @@ export async function POST(request: Request) {
       phone: data.phone,
       address: data.address,
       parentName: data.parentName,
+      childGender: data.childGender,
       telegramUsername: data.telegramUsername,
       childBirthDate: new Date(data.childBirthDate),
       groupId: data.groupId,

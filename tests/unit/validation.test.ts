@@ -12,7 +12,8 @@ const valid = {
   childFullName: "Karimov Amir",
   phone: "+998 90 123 45 67",
   address: "Çilonzor tumani, 9-kvartal",
-  parentName: "",
+  parentName: "Dilnoza",
+  childGender: "BOY" as const,
   telegramUsername: "",
   childBirthDate: yearsAgo(4),
   groupId: "",
@@ -37,6 +38,10 @@ describe("leadFormSchema", () => {
   it("xato xabarlari tarjima kalitlari ko'rinishida qaytadi", () => {
     expect(errorsOf({ ...valid, childFullName: "" })).toMatchObject({ childFullName: "required" });
     expect(errorsOf({ ...valid, childFullName: "Al" })).toMatchObject({ childFullName: "childNameShort" });
+    // Faqat ism yetmaydi, familiya ham kerak
+    expect(errorsOf({ ...valid, childFullName: "Amir" })).toMatchObject({ childFullName: "childNameShort" });
+    expect(errorsOf({ ...valid, childGender: null })).toMatchObject({ childGender: "required" });
+    expect(errorsOf({ ...valid, parentName: "" })).toMatchObject({ parentName: "required" });
     expect(errorsOf({ ...valid, address: "" })).toMatchObject({ address: "required" });
     expect(errorsOf({ ...valid, address: "Ab" })).toMatchObject({ address: "addressShort" });
     expect(errorsOf({ ...valid, parentName: "A" })).toMatchObject({ parentName: "nameShort" });
@@ -52,11 +57,11 @@ describe("leadFormSchema", () => {
     expect(errorsOf({ ...valid, childBirthDate: "not-a-date" })).toMatchObject({ childBirthDate: "birthDate" });
   });
 
-  it("PRD bo'yicha majburiy maydonlar: bola ism-familiyasi, telefon, manzil, tug'ilgan sana", () => {
+  it("majburiy maydonlar: bola ism-familiyasi, jinsi, tug'ilgan sana, ota-ona ismi, telefon, manzil", () => {
     const required = Object.keys(errorsOf({ type: "ENROLLMENT" }));
-    expect(required.sort()).toEqual(["address", "childBirthDate", "childFullName", "phone"]);
-    // Ota-ona ismi, Telegram va izoh — ixtiyoriy
-    expect(leadFormSchema.safeParse({ ...valid, parentName: undefined, telegramUsername: undefined, notes: undefined }).success).toBe(true);
+    expect(required.sort()).toEqual(["address", "childBirthDate", "childFullName", "childGender", "parentName", "phone"]);
+    // Telegram va izoh — ixtiyoriy
+    expect(leadFormSchema.safeParse({ ...valid, telegramUsername: undefined, notes: undefined }).success).toBe(true);
   });
 
   it("noma'lum ariza turini rad etadi", () => {

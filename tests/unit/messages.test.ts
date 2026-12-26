@@ -46,7 +46,7 @@ describe("tarjima fayllari", () => {
     });
   }
 
-  it("chat tezkor savollari 4 tadan", () => {
-    expect(uz.chat.quick).toHaveLength(4);
+  it("chat tezkor savollari: ro'yxatga yozdirish va 4 ta savol", () => {
+    expect(uz.chat.quick).toHaveLength(5);
   });
 });
