@@ -28,7 +28,7 @@ async function main() {
     if (!label) throw new Error('Kimga berilayotganini yozing, masalan: create "Menejer Dilnoza"');
     const role = option(args, "--role") === "SUPER_ADMIN" ? "SUPER_ADMIN" : "MANAGER";
     const code = option(args, "--code") ?? generateAccessCode();
-    if (!isValidAccessCodeFormat(code)) throw new Error("Kod kamida 6 ta belgi, faqat lotin harflari va raqamlardan iborat bo'lishi kerak");
+    if (!isValidAccessCodeFormat(code)) throw new Error("Kod kamida 4 ta belgi, faqat lotin harflari va raqamlardan iborat bo'lishi kerak");
     const created = await prisma.adminAccessCode.create({ data: { label, role, codeHash: hashAccessCode(code) } });
     console.log(`\n✅ Kod yaratildi: ${label} (${role})\n   ID:  ${created.id}\n   Kod: ${code}\n\n   Kodni faqat egasiga bering — u boshqa hech qayerda ko'rsatilmaydi.\n`);
     return;

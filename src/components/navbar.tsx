@@ -50,8 +50,8 @@ export function Navbar({ name }: { name: string }) {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 transition-all duration-300",
-        scrolled || open ? "bg-cream/85 shadow-[0_1px_0_rgb(30_41_59/0.06)] backdrop-blur-xl" : "bg-transparent",
+        "sticky top-0 z-40 border-b bg-white transition-colors duration-200",
+        scrolled || open ? "border-ink/10" : "border-transparent",
       )}
     >
       <nav className="container-x flex h-[76px] items-center justify-between gap-4">
@@ -65,8 +65,8 @@ export function Navbar({ name }: { name: string }) {
               <a
                 href={`#${item.id}`}
                 className={cn(
-                  "rounded-full px-3.5 py-2 font-display text-[15px] font-bold transition-colors",
-                  active === item.id ? "bg-sun-100 text-sun-700" : "text-ink/75 hover:text-ink",
+                  "rounded-lg px-3.5 py-2 text-[15px] font-medium transition-colors",
+                  active === item.id ? "bg-teal-100 text-teal-700" : "text-ink/75 hover:text-ink",
                 )}
               >
                 {t(item.key)}
@@ -82,7 +82,7 @@ export function Navbar({ name }: { name: string }) {
           </Button>
           <button
             type="button"
-            className="grid size-11 cursor-pointer place-items-center rounded-2xl bg-white shadow-soft xl:hidden"
+            className="grid size-11 cursor-pointer place-items-center rounded-lg ring-1 ring-ink/15 xl:hidden"
             aria-label={open ? t("closeMenu") : t("openMenu")}
             aria-expanded={open}
             aria-controls="mobile-menu"
@@ -103,7 +103,7 @@ export function Navbar({ name }: { name: string }) {
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden xl:hidden"
           >
-            <div className="container-x flex flex-col gap-2 pt-4 pb-32">
+            <div className="container-x flex flex-col pt-2 pb-32">
               {NAV_ITEMS.map((item, i) => (
                 <motion.a
                   key={item.id}
@@ -112,7 +112,7 @@ export function Navbar({ name }: { name: string }) {
                   initial={{ opacity: 0, x: -16 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.05 * i }}
-                  className="rounded-2xl bg-white px-5 py-4 font-display text-lg font-extrabold shadow-soft"
+                  className="border-b border-ink/10 py-4 font-display text-lg font-extrabold"
                 >
                   {t(item.key)}
                 </motion.a>

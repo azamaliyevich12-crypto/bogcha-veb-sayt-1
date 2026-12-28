@@ -16,20 +16,18 @@ export function Footer({ settings }: { settings: SiteData["settings"] }) {
   const tel = (phone: string) => `tel:${phone.replace(/[^\d+]/g, "")}`;
 
   return (
-    <footer id="contact" className="bg-ink text-white">
+    <footer id="contact" className="bg-ink text-white max-sm:pb-20">
       <div className="container-x grid gap-12 py-16 lg:grid-cols-[1fr_1.2fr] lg:py-20">
         <div>
-          <div className="inline-flex rounded-2xl bg-white px-4 py-2">
-            <Logo name={settings.name} />
-          </div>
+          <Logo name={settings.name} inverse />
           <p className="mt-5 max-w-sm text-white/70">{t("tagline")}</p>
 
-          <h2 className="mt-10 font-display text-sm font-black tracking-wider text-white/50 uppercase">{t("contacts")}</h2>
+          <h2 className="mt-10 text-lg font-extrabold">{t("contacts")}</h2>
           <ul className="mt-4 space-y-4">
             <li className="flex gap-3">
               <MapPin className="mt-0.5 size-5 shrink-0 text-sun" />
               <span>
-                <span className="block text-sm text-white/50">{t("address")}</span>
+                <span className="block text-sm text-white/65">{t("address")}</span>
                 {settings.address}
                 {settings.landmark && <span className="block text-sm text-white/60">{settings.landmark}</span>}
               </span>
@@ -37,14 +35,14 @@ export function Footer({ settings }: { settings: SiteData["settings"] }) {
             <li className="flex gap-3">
               <Clock className="mt-0.5 size-5 shrink-0 text-sun" />
               <span>
-                <span className="block text-sm text-white/50">{t("hours")}</span>
+                <span className="block text-sm text-white/65">{t("hours")}</span>
                 {settings.workingHours}
               </span>
             </li>
             <li className="flex gap-3">
               <Phone className="mt-0.5 size-5 shrink-0 text-sun" />
               <span>
-                <span className="block text-sm text-white/50">{t("phone")}</span>
+                <span className="block text-sm text-white/65">{t("phone")}</span>
                 <a href={tel(settings.phonePrimary)} className="font-semibold hover:text-sun">
                   {settings.phonePrimary}
                 </a>
@@ -62,7 +60,7 @@ export function Footer({ settings }: { settings: SiteData["settings"] }) {
               <li className="flex gap-3">
                 <Mail className="mt-0.5 size-5 shrink-0 text-sun" />
                 <span>
-                  <span className="block text-sm text-white/50">{t("email")}</span>
+                  <span className="block text-sm text-white/65">{t("email")}</span>
                   <a href={`mailto:${settings.email}`} className="font-semibold hover:text-sun">
                     {settings.email}
                   </a>
@@ -78,7 +76,7 @@ export function Footer({ settings }: { settings: SiteData["settings"] }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Telegram"
-                className="grid size-12 place-items-center rounded-2xl bg-white/10 transition-colors hover:bg-sky"
+                className="grid size-12 place-items-center rounded-2xl bg-white/10 transition-colors hover:bg-white/20"
               >
                 <TelegramIcon className="size-5" />
               </a>
@@ -89,7 +87,7 @@ export function Footer({ settings }: { settings: SiteData["settings"] }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
-                className="grid size-12 place-items-center rounded-2xl bg-white/10 transition-colors hover:bg-berry"
+                className="grid size-12 place-items-center rounded-2xl bg-white/10 transition-colors hover:bg-white/20"
               >
                 <InstagramIcon className="size-5" />
               </a>
@@ -120,7 +118,7 @@ export function Footer({ settings }: { settings: SiteData["settings"] }) {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="container-x flex flex-col gap-4 py-6 text-sm text-white/50 md:flex-row md:items-center md:justify-between">
+        <div className="container-x flex flex-col gap-4 py-6 text-sm text-white/65 md:flex-row md:items-center md:justify-between">
           <p>
             © <CurrentYear /> {settings.name}. {t("rights")}
           </p>

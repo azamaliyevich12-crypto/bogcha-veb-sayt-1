@@ -10,7 +10,8 @@ import { cn } from "@/lib/utils";
 import { SectionHeading } from "../ui/section-heading";
 import { Reveal } from "../ui/reveal";
 
-const spans = ["sm:col-span-2 sm:row-span-2", "", "", "sm:col-span-2", "sm:col-span-2", "sm:col-span-2"];
+/** Chizma rasmlar bitta rangda ko'rsatiladi; haqiqiy fotosuratlar o'z rangida qoladi */
+const DRAWING = "mix-blend-luminosity";
 
 export function Gallery({ items }: { items: SiteData["gallery"] }) {
   const t = useTranslations("gallery");
@@ -50,13 +51,13 @@ export function Gallery({ items }: { items: SiteData["gallery"] }) {
   const current = index !== null ? items[index] : null;
 
   return (
-    <section id="gallery" className="section-y">
+    <section id="gallery" className="section-y bg-white">
       <div className="container-x">
-        <SectionHeading eyebrow={t("eyebrow")} title={t("title")} subtitle={t("subtitle")} />
+        <SectionHeading title={t("title")} subtitle={t("subtitle")} />
 
-        <div className="mt-14 grid auto-rows-[200px] grid-cols-1 gap-4 sm:grid-cols-4 sm:auto-rows-[220px]">
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item, i) => (
-            <Reveal key={item.id} delay={(i % 4) * 0.06} className={cn(spans[i % spans.length])}>
+            <Reveal key={item.id} delay={(i % 3) * 0.05} className="aspect-[3/2]">
               <button
                 type="button"
                 onClick={(e) => {
@@ -65,15 +66,15 @@ export function Gallery({ items }: { items: SiteData["gallery"] }) {
                   setIndex(i);
                 }}
                 aria-label={t("open", { title: item.title })}
-                className="group relative h-full w-full cursor-zoom-in overflow-hidden rounded-[var(--radius-card)] bg-white shadow-soft"
+                className="group relative h-full w-full cursor-zoom-in overflow-hidden rounded-[var(--radius-card)] bg-[#6f8f8c]"
               >
                 <Image
                   src={item.imageUrl}
                   alt=""
                   fill
                   unoptimized={item.imageUrl.endsWith(".svg")}
-                  sizes="(min-width: 640px) 50vw, 100vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                  className={cn("object-cover", item.imageUrl.endsWith(".svg") && DRAWING)}
                 />
                 <span className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-ink/70 to-transparent p-4 pt-12 text-left">
                   <span className="font-display text-lg font-extrabold text-white">{item.title}</span>
@@ -118,7 +119,7 @@ export function Gallery({ items }: { items: SiteData["gallery"] }) {
                   animate={{ opacity: 1, x: 0, scale: 1 }}
                   exit={{ opacity: 0, x: direction * -60, scale: 0.96 }}
                   transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                  className="relative aspect-[4/3] w-full overflow-hidden rounded-[28px] bg-white"
+                  className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl bg-[#6f8f8c]"
                 >
                   <Image
                     src={current.imageUrl}
@@ -126,7 +127,7 @@ export function Gallery({ items }: { items: SiteData["gallery"] }) {
                     fill
                     unoptimized={current.imageUrl.endsWith(".svg")}
                     sizes="90vw"
-                    className="object-cover"
+                    className={cn("object-cover", current.imageUrl.endsWith(".svg") && DRAWING)}
                   />
                 </motion.div>
               </AnimatePresence>

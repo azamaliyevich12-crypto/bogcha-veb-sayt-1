@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { ADMIN_TIME_ZONE, getAdminLocale, getAdminMessages } from "@/lib/admin/i18n";
 import { THEME_COLOR } from "@/lib/site";
-import { inter, nunito } from "../fonts";
+import { inter, onest } from "../fonts";
 import "../globals.css";
 
 // Har bir so'rovda sessiya, rol va til tekshiriladi
@@ -20,7 +20,7 @@ export default async function DirectorRootLayout({ children }: LayoutProps<"/dir
   const locale = await getAdminLocale();
   const messages = await getAdminMessages(locale);
   return (
-    <html lang={locale} className={`${nunito.variable} ${inter.variable}`}>
+    <html lang={locale} className={`${onest.variable} ${inter.variable}`}>
       <body className="bg-slate-50">
         <NextIntlClientProvider locale={locale} messages={messages} timeZone={ADMIN_TIME_ZONE}>
           {children}

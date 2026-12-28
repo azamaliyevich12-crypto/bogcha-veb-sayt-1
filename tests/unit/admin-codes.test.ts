@@ -7,7 +7,8 @@ describe("kirish kodlari", () => {
   it("PRD 2.1 formati: kamida 6 belgi, faqat lotin harflari va raqamlar", () => {
     expect(isValidAccessCodeFormat("Abc123")).toBe(true);
     expect(isValidAccessCodeFormat("abcdefghijk2026")).toBe(true);
-    expect(isValidAccessCodeFormat("abc12")).toBe(false);
+    expect(isValidAccessCodeFormat("ab12")).toBe(true);
+    expect(isValidAccessCodeFormat("abc")).toBe(false);
     expect(isValidAccessCodeFormat("abc 1234")).toBe(false);
     expect(isValidAccessCodeFormat("kod-2026")).toBe(false);
     expect(isValidAccessCodeFormat("ózbek123")).toBe(false);

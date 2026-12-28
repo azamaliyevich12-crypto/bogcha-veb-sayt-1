@@ -75,7 +75,7 @@
     "submitting": "Tekşirilmoqda...",
     "invalid": "Kiriş kodi notóǵri yoki faol emas",
     "locked": "Juda kóp uriniş. {seconds} soniyadan sóng qayta urinib kóring.",
-    "format": "Kamida 6 ta belgi: faqat lotin harflari va raqamlar",
+    "format": "Kamida 4 ta belgi: faqat lotin harflari va raqamlar",
     "remember": "“Çiqiş” tugmasini bosmaguningizça tizimda qolasiz."
   },
   "nav": {
@@ -597,6 +597,53 @@
       "pdf": "PDF / çop etiş",
       "enrolledList": "Qabul qilingan bolalar ({count})",
       "groupsNow": "Hozirgi holat"
+    }
+  },
+  "guide": {
+    "step": "{current}-qadam / {total}",
+    "next": "Keyingi",
+    "back": "Orqaga",
+    "done": "Tuşundim",
+    "close": "Qóllanmani yopiş",
+    "admin": {
+      "leads": {
+        "title": "Yangi arizalarni kóring",
+        "text": "“Arizalar va qónǵiroqlar” bólimida sayt, AI çat va Telegram botdan kelgan arizalar turadi. Yangilari soni menyuda sariq belgida kórinadi."
+      },
+      "result": {
+        "title": "Qónǵiroq qiling va natijani yozing",
+        "text": "Arizadagi “Qónǵiroq qiliş” tugmasini bosing. Gaplaşgaç, “Natijani yoziş” orqali holatni belgilang: ekskursiya, qabul qilindi yoki javob bermadi."
+      },
+      "info": {
+        "title": "Boǵça ma’lumotlarini yangilang",
+        "text": "Narxlar, guruhlar, kun tartibi, menyu va telefonni ózingiz ózgartirasiz. Saqlasangiz, sayt, AI va botda ham yangilanadi."
+      },
+      "ai": {
+        "title": "AI ni órgating",
+        "text": "“AI bilimlari” bólimiga savol va javob qóşing, AI şunga qarab javob beradi. Ota-onalar nima sóraganini “AI suhbatlari”da kórasiz."
+      }
+    },
+    "director": {
+      "dashboard": {
+        "title": "Hammasi bir sahifada",
+        "text": "“Boşqaruv markazi”da arizalar, qabul qilingan bolalar va kutilayotgan daromad kórinadi. Yuqoridan davrni tanlang: bugun, hafta, oy yoki yil."
+      },
+      "staff": {
+        "title": "Xodimlar işini kuzating",
+        "text": "“Xodimlar reytingi” kim neçta qónǵiroq qilgani va neçta bolani qabul qildirganini kórsatadi. Batafsil kóriş uçun xodim ismini bosing."
+      },
+      "ai": {
+        "title": "AI yordamçidan sórang",
+        "text": "“AI tahlil markazi”da savolni óz tilingizda yozing, masalan: “Bu oy qaysi admin eng yaxşi işladi?” AI bazadagi raqamlar bilan javob beradi."
+      },
+      "finance": {
+        "title": "Moliya va hisobot",
+        "text": "“Guruhlar va moliya”da bóş órinlar va daromad turadi. “Oylik hisobot”ni Excel yoki PDF qilib yuklab olasiz."
+      },
+      "codes": {
+        "title": "Xodimlarga kod bering",
+        "text": "“Kiriş kodlari”da har bir xodimga alohida kod yarating. Xodim ketsa, kodini bir bosişda bloklaysiz."
+      }
     }
   }
 }

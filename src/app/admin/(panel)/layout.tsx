@@ -9,7 +9,7 @@ export default async function PanelLayout({ children }: LayoutProps<"/admin">) {
   const admin = await requireAdmin();
   const newLeads = await prisma.lead.count({ where: { status: "NEW" } });
   return (
-    <AdminShell admin={{ label: admin.label, role: admin.role }} newLeads={newLeads}>
+    <AdminShell admin={{ id: admin.id, label: admin.label, role: admin.role }} newLeads={newLeads}>
       {children}
     </AdminShell>
   );

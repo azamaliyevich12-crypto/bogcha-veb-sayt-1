@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "SmartKids — a modern kindergarten in Tashkent",
-    "description": "A safe, joyful and modern kindergarten for children aged 1.5–7: English, IT basics, 5 halal meals a day and 24/7 CCTV. Book a free tour."
+    "title": "SmartKids — kindergarten in Tashkent, ages 1.5–7",
+    "description": "10–15 children per group, university-educated teachers, 5 halal meals a day, English and online cameras. Fees and free spots are on the site. Tours are free."
   },
   "common": {
     "currency": "UZS",
@@ -23,53 +23,52 @@
     "language": "Language"
   },
   "hero": {
-    "badge": "Now enrolling for 2026–2027",
-    "titleStart": "Your child’s",
-    "titleHighlight": "happy future",
-    "titleEnd": "starts here",
-    "subtitle": "A safe, warm and modern place for children aged 1.5 to 7: learning through play, English, IT basics and caring teachers.",
+    "badge": "Enrollment is open for 2026–2027",
+    "titleStart": "Work with peace of mind.",
+    "titleEnd": "Your child is in good hands.",
+    "subtitle": "A kindergarten for ages 1.5–7: small groups, university-educated teachers and online cameras that parents can check at any time.",
     "ctaTour": "Book a free tour",
-    "ctaAi": "Ask our AI assistant",
-    "trustCctv": "24/7 CCTV",
+    "ctaAi": "Ask the AI assistant",
+    "trustCctv": "24/7 video monitoring",
     "trustFood": "5 halal meals a day",
-    "trustEnglish": "English & IT basics",
-    "statGroup": "children per group",
-    "statTeachers": "teachers in every group",
-    "statAge": "years — age range"
+    "trustEnglish": "English and IT basics",
+    "panelNow": "At kindergarten right now",
+    "panelDay": "How the day starts here",
+    "panelSpots": "Free spots",
+    "panelLink": "See the fees",
+    "spotsTotal": "{count, plural, one {# free spot} other {# free spots}}"
   },
   "features": {
-    "eyebrow": "Why choose us?",
-    "title": "Why parents choose SmartKids",
-    "subtitle": "We have thought through every detail so your child is safe, well fed and happy.",
+    "title": "Not promises, but things you can check",
+    "subtitle": "You will see each of these for yourself on a tour.",
     "safety": {
-      "title": "Safety & supervision",
-      "text": "FaceID entry, 24/7 CCTV and live cameras for parents."
+      "title": "Controlled entry",
+      "text": "The door opens with FaceID. Cameras run 24/7 and parents can watch them online."
     },
     "food": {
-      "title": "Wholesome food",
-      "text": "5 halal meals a day, cooked fresh in our own kitchen to a dietitian’s menu."
+      "title": "Cooked on site",
+      "text": "Our own kitchen makes 5 halal meals every day. A dietitian plans the menu."
     },
     "teachers": {
-      "title": "Qualified teachers",
-      "text": "Degree-holding teachers, a child psychologist, a speech therapist and a nurse."
+      "title": "University-educated teachers",
+      "text": "The team also includes a child psychologist, a speech therapist and a nurse."
     },
     "small": {
-      "title": "Small groups",
-      "text": "10–15 children per group, so every child gets attention and care."
+      "title": "10–15 children per group",
+      "text": "Teachers know every child well and have time for each of them."
     },
     "english": {
-      "title": "English & IT",
-      "text": "English from age 3, plus IT basics through robotics and logic games."
+      "title": "Ready for school",
+      "text": "English from age 3, then reading, maths and robotics."
     },
     "care": {
-      "title": "Gentle adaptation",
-      "text": "A 2-week adaptation program with our psychologist — no tears at drop-off."
+      "title": "Settling in without a rush",
+      "text": "For the first 2 weeks, a psychologist helps your child get used to the new place."
     }
   },
   "programs": {
-    "eyebrow": "Programs & age groups",
     "title": "Choose your child’s age",
-    "subtitle": "Each group’s program is designed around your child’s age and stage of development.",
+    "subtitle": "What they will learn, the monthly fee and the free spots are all here.",
     "ageLabel": "{range} years",
     "capacity": "Group size",
     "capacityValue": "{count} children",
@@ -81,9 +80,8 @@
     "full": "Join the waiting list"
   },
   "schedule": {
-    "eyebrow": "Schedule & Menu",
-    "title": "A day at SmartKids",
-    "subtitle": "The question parents ask most: what does my child do all day, and what do they eat?",
+    "title": "Daily schedule and weekly menu",
+    "subtitle": "You know in advance what your child will do and eat.",
     "tabDaily": "Daily schedule",
     "tabMenu": "Weekly menu",
     "days": {
@@ -104,23 +102,46 @@
     "menuNote": "Our menu is planned by a dietitian. Children with allergies get separate meals."
   },
   "pricing": {
-    "eyebrow": "Pricing",
-    "title": "Clear prices, no hidden fees",
-    "subtitle": "Every fee includes 5 meals a day, all lessons and clubs, plus our psychologist and nurse.",
+    "title": "One monthly fee, everything inside",
+    "subtitle": "You pay separately only for the uniform and learning materials, and only once.",
     "spotsLeft": "{count, plural, =0 {No spots left} one {# spot left} other {# spots left}}",
-    "apply": "Apply now",
-    "popular": "Most popular",
+    "apply": "Apply",
     "discountsTitle": "Discounts",
     "discounts": [
-      "Second child — 10% off",
-      "Pay 6 months in advance — 5% off",
-      "Pay 12 months in advance — 1 month free"
-    ]
+      {
+        "value": "1 month free",
+        "text": "when you pay 12 months in advance",
+        "period": "That is a whole month’s fee."
+      },
+      {
+        "value": "10%",
+        "text": "for your second child",
+        "period": "Every month, off your second child’s fee."
+      },
+      {
+        "value": "5%",
+        "text": "when you pay 6 months in advance",
+        "period": "Off your 6-month payment."
+      }
+    ],
+    "included": [
+      "5 halal meals a day",
+      "English",
+      "IT and robotics",
+      "Sports, music and dance",
+      "All lessons",
+      "Psychologist and nurse"
+    ],
+    "spotsFew": "{count, plural, =0 {No free spots} one {Only # spot left} other {Only # spots left}}",
+    "savingsTitle": "See how much you save",
+    "savingsGroup": "Your child’s group",
+    "savingsResult": "You save",
+    "savingsApply": "Apply with this discount",
+    "savingsNote": "Discount: {offer}"
   },
   "gallery": {
-    "eyebrow": "Photo gallery & virtual tour",
-    "title": "Take a look inside",
-    "subtitle": "Playrooms, bedroom, kitchen and yard. Tap a photo to enlarge it.",
+    "title": "Our rooms",
+    "subtitle": "Click to enlarge. You will see them all on a tour too.",
     "open": "Enlarge: {title}",
     "close": "Close",
     "prev": "Previous photo",
@@ -128,25 +149,41 @@
     "counter": "{current} / {total}"
   },
   "testimonials": {
-    "eyebrow": "What parents say",
-    "title": "Families who trust us",
+    "title": "What parents say",
     "prev": "Previous review",
     "next": "Next review",
     "goTo": "Go to review {index}"
   },
   "faq": {
-    "eyebrow": "FAQ",
-    "title": "Frequently asked questions",
-    "subtitle": "Can’t find your answer? Our AI assistant is here to help 24/7.",
-    "askAi": "Ask our AI assistant"
+    "title": "What parents ask most",
+    "subtitle": "Can’t find the answer? The AI assistant replies at any time.",
+    "askAi": "Ask the AI assistant"
   },
   "cta": {
-    "title": "See our kindergarten for yourself",
-    "text": "Book a free tour: we’ll show you around, introduce you to our teachers and answer all your questions.",
-    "button": "Book a free tour"
+    "title": "Visit first, decide later",
+    "text": "On a free tour you see the rooms, talk to the teachers and get your questions answered.",
+    "button": "Book a free tour",
+    "steps": [
+      {
+        "title": "You send an application",
+        "text": "On the site, in the AI chat or in the Telegram bot."
+      },
+      {
+        "title": "Our manager calls you",
+        "text": "You choose a convenient day and time together."
+      },
+      {
+        "title": "You come for a tour",
+        "text": "You see the rooms and ask your questions."
+      },
+      {
+        "title": "Your child starts",
+        "text": "A psychologist helps for the first 2 weeks."
+      }
+    ]
   },
   "footer": {
-    "tagline": "A safe, joyful and modern kindergarten for children aged 1.5–7.",
+    "tagline": "A kindergarten for ages 1.5–7 in Tashkent.",
     "contacts": "Contact",
     "address": "Address",
     "hours": "Opening hours",
@@ -208,7 +245,7 @@
     "status": "Online · 24/7",
     "open": "Open chat with the AI assistant",
     "close": "Close chat",
-    "greeting": "Hello! 👋 I’m the SmartKids AI assistant. Ask me about fees, available spots, the menu or enrollment and I’ll answer right away. I can also register your child right here.",
+    "greeting": "Hello! I’m the SmartKids AI assistant. Ask me about fees, available spots, the menu or enrollment and I’ll answer right away. I can also register your child right here.",
     "placeholder": "Type your question...",
     "send": "Send",
     "quick": [
@@ -237,5 +274,42 @@
   },
   "a11y": {
     "skipToContent": "Skip to main content"
+  },
+  "guide": {
+    "step": "Step {current} of {total}",
+    "next": "Next",
+    "back": "Back",
+    "done": "Got it",
+    "close": "Close the guide",
+    "site": {
+      "explore": {
+        "title": "Welcome!",
+        "text": "Use the menu at the top to see programs, the daily schedule, pricing and the gallery. You can change the language there too."
+      },
+      "ai": {
+        "title": "Ask the AI assistant",
+        "text": "Press the chat button at the bottom right and type your question. The AI answers right away, at any time."
+      },
+      "enroll": {
+        "title": "Enroll your child",
+        "text": "Press “Enroll a child” and fill in the form. You can book a free tour there too."
+      },
+      "call": {
+        "title": "Wait for our call",
+        "text": "After you send the form, your application ID appears on the screen. Our manager will then call the number you gave."
+      }
+    }
+  },
+  "offer": {
+    "text": "Pay 12 months in advance and save up to {amount}.",
+    "link": "Calculate",
+    "strong": "1 month free!"
+  },
+  "tour": {
+    "title": "See it first. The tour is free.",
+    "text": "Every day 10:00–12:00 and 15:00–17:00. See the rooms, talk to the teachers, then decide.",
+    "button": "Book a tour",
+    "short": "Book a free tour",
+    "call": "Call"
   }
 }

@@ -23,7 +23,7 @@ Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind CSS 4 · Fra
 
 ## Ishga tushirish
 
-Kerak bo‘ladi: Node.js 20+ va PostgreSQL (lokal yoki Supabase).
+Kerak bo‘ladi: Node.js 24 va lokal PostgreSQL.
 
 ```bash
 npm install
@@ -55,7 +55,7 @@ Production: `npm run build && npm start`. Serverda migratsiyalar uchun `npm run 
 
 `/admin` — bog‘cha menejerlari uchun. Interfeys tili (O‘zbek | Rus | Ingliz) URL’da emas, cookie’da saqlanadi. O‘zbekcha interfeys yangi alifboda.
 
-- **Kirish** — har bir xodimning o‘z kirish kodi (kamida 6 ta lotin harfi/raqam). Bazada kodning o‘zi emas, `ADMIN_SECRET` bilan HMAC-SHA256 xeshi saqlanadi. 5 marta noto‘g‘ri kiritilsa, 1 daqiqa kutiladi. Sessiya 365 kun saqlanadi (HTTP-only cookie + JWT) va faqat “Çiqiş” tugmasi bilan tugaydi. Kod o‘chirilsa, uning sessiyalari ham darhol bekor bo‘ladi.
+- **Kirish** — har bir xodimning o‘z kirish kodi (lotin harfi/raqam: paneldan yaratilsa kamida 6 ta, terminaldan kamida 4 ta). Bazada kodning o‘zi emas, `ADMIN_SECRET` bilan HMAC-SHA256 xeshi saqlanadi. 5 marta noto‘g‘ri kiritilsa, 1 daqiqa kutiladi; hisob bazada (`LoginAttempt`, IP xeshi bilan) yuritiladi, shuning uchun bir nechta server nusxasida ham ishlaydi. Sessiya 365 kun saqlanadi (HTTP-only cookie + JWT) va faqat “Çiqiş” tugmasi bilan tugaydi. Kod o‘chirilsa, uning sessiyalari ham darhol bekor bo‘ladi.
 - **Boshqaruv paneli** — yangi arizalar, bugungi arizalar, ekskursiyalar, jami bo‘sh o‘rinlar; qayta qo‘ng‘iroq vaqti kelgan arizalar haqida ogohlantirish; so‘nggi 5 ta yangi ariza.
 - **Arizalar va qo‘ng‘iroqlar** — mobilga mos kartalar: katta `tel:` qo‘ng‘iroq tugmasi, raqamdan nusxa olish, ota-ona bilan qaysi tilda gaplashish kerakligi. Holatlar: Yangi, Bog‘lanildi, Javob bermadi, Ekskursiya belgilandi, Qabul qilindi, Rad etildi. Qo‘ng‘iroq izohi, keyingi qo‘ng‘iroq vaqti, o‘zgarishlar tarixi (kim, qachon, nima). “Qabul qilindi” bo‘lganda guruhdagi bo‘sh o‘rinni 1 taga kamaytirish mumkin. Qidiruv (ism, telefon, manzil, ariza raqami; eski va yangi yozuvda), holat/til/manba filtrlari, Excel’da ochiladigan CSV eksport.
 - **Bog‘cha ma’lumotlari (`/admin/kindergarten-info`)** — bo‘limlar va so‘nggi o‘zgarishlar ro‘yxati; umumiy ma’lumotlar (qisqa va to‘liq tavsif — saytdagi “Biz haqimizda” bo‘limida, manzil, mo‘ljal, xarita, ish vaqti, telefonlar, AI uchun qo‘shimcha ma’lumot), guruhlar va narxlar, kun tartibi va haftalik menyu, AI bilimlari (savol-javoblar, FAQ’da ko‘rsatish), AI suhbatlari (ota-onalar savolini bir bosishda bilimlar bazasiga qo‘shish). Saqlangach o‘zgarish **darhol** saytda va AI javoblarida ko‘rinadi (`revalidateTag`). O‘zbekcha maydonlar avtomatik yangi alifboga o‘tkaziladi.
@@ -88,9 +88,14 @@ Kod `src/bot/` da ([grammY](https://grammy.dev)). Kompyuterda bot alohida jarayo
 
 ### Vercel’ga joylash (sayt va bot birga)
 
-1. **Baza.** Internetdagi PostgreSQL oching (masalan, Supabase) va jadvallarni yarating: shu terminalda `DATABASE_URL` ga uning *session pooler* (5432-port) manzilini berib `npm run db:deploy`, so‘ng ma’lumotlarni ko‘chiring yoki `npm run db:seed`. Bu build’dan oldin qilinadi: build paytida sahifalar bazadan o‘qiladi.
-2. **Vercel.** GitHub repozitoriyni import qiling va muhit o‘zgaruvchilarini kiriting: `DATABASE_URL` (*transaction pooler*, 6543-port), `GEMINI_API_KEY`, `GEMINI_MODEL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ADMIN_CHAT_ID`, `ADMIN_SECRET`, `NEXT_PUBLIC_SITE_URL` (saytning https manzili).
-3. **Botni ulash.** Kompyuterdagi botni to‘xtating (Ctrl+C), keyin `npm run bot:webhook -- set https://sayt-manzili`. `.env` dagi token Vercel’dagi bilan bir xil bo‘lishi kerak. Buyruq avval sayt tayyorligini tekshiradi.
+Loyiha Vercel CLI bilan shu papkadan joylanadi (`vercel login`, keyin `vercel link --no-env-pull`), GitHub’ga push shart emas. Hudud: Frankfurt (`vercel.json`). `.vercelignore` tufayli `.env` fayllar yuborilmaydi.
+
+1. **Baza.** Vercel Marketplace’dagi Neon. U `DATABASE_URL` (sayt uchun, *pooled*) va `DATABASE_URL_UNPOOLED` (migratsiyalar uchun) ni loyihaga o‘zi qo‘shadi. Jadvallar har joylashda avtomatik yangilanadi (`vercel-build`: `prisma migrate deploy && next build`). Ma’lumotlar build’dan oldin bazada bo‘lishi kerak: sahifalar build paytida bazadan o‘qiladi.
+2. **Kalitlar.** `.env` ga `GEMINI_API_KEY` va `TELEGRAM_BOT_TOKEN` ni yozib, `npm run vercel:env` ni bajaring. Qiymatlar ekranga chiqmaydi. `ADMIN_SECRET` sayt uchun alohida yaratiladi va `.env.vercel` da saqlanadi (GitHub’ga chiqmaydi). `GEMINI_MODEL` va `NEXT_PUBLIC_SITE_URL` Vercel’da qo‘lda kiritiladi.
+3. **Joylash.** `vercel deploy --prod`. Kalit o‘zgarsa, 2-qadamdan keyin qayta joylang.
+4. **Botni ulash.** Kompyuterdagi botni to‘xtating (Ctrl+C), keyin `npm run bot:webhook -- set https://sayt-manzili`. `.env` dagi token Vercel’dagi bilan bir xil bo‘lishi kerak. Buyruq avval sayt tayyorligini tekshiradi.
+5. **Kirish kodi.** `npm run vercel:admin-code -- create "Boshliq" --role SUPER_ADMIN` internetdagi sayt uchun kod yaratadi (`list`, `disable <id>` ham bor). Lokal kodlar internetda ishlamaydi.
+6. **Admin raqami.** `npm run chat-id` ni bajaring, so‘ng botga `/id` yozib, javobidan nusxa oling: raqam `.env` ga yoziladi va Vercel’ga yuboriladi. Keyin 3-qadamni takrorlang.
 
 `npm run bot:webhook -- info` holatni va oxirgi xatoni ko‘rsatadi, `-- delete` uzadi. Webhook ulangan paytda `npm run bot:dev` ishga tushmaydi, internetdagi bot bexosdan o‘chib qolmasligi uchun. Token yangilansa, `set` ni qayta bajaring.
 

@@ -29,6 +29,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Logo } from "@/components/ui/logo";
 import { cn } from "@/lib/utils";
 import { LocaleSwitch } from "./locale-switch";
+import { PanelGuide } from "./panel-guide";
 
 /** `label` — tarjima kaliti; `badge` — yon menyuda son ko'rsatiladigan bo'lim */
 type NavItem = { href: string; label: string; icon: LucideIcon; badge?: boolean };
@@ -104,7 +105,7 @@ export function AdminShell({
   area = "admin",
   children,
 }: {
-  admin: { label: string; role: "SUPER_ADMIN" | "MANAGER" };
+  admin: { id: string; label: string; role: "SUPER_ADMIN" | "MANAGER" };
   /** Admin: yangi arizalar soni; boshliq: ogohlantirishlar soni */
   newLeads: number;
   area?: PanelArea;
@@ -162,8 +163,8 @@ export function AdminShell({
   const sidebar = (
     <div className="flex h-full flex-col gap-6 bg-ink px-4 py-5 text-white">
       <div className="flex items-center justify-between">
-        <Link href={config.home} className="rounded-xl bg-white px-2 py-1">
-          <Logo className="[&_svg]:size-8 [&>span]:text-xl" />
+        <Link href={config.home} className="px-1">
+          <Logo inverse className="[&_svg]:size-8 [&>span]:text-xl" />
         </Link>
         <button
           type="button"
@@ -287,6 +288,8 @@ export function AdminShell({
       <main className="min-w-0 px-4 py-6 sm:px-6 lg:px-10 lg:py-8 print:p-0">
         <div className="mx-auto max-w-6xl">{children}</div>
       </main>
+
+      <PanelGuide area={area} adminId={admin.id} />
     </div>
   );
 }

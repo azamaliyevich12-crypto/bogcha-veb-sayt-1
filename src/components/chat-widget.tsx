@@ -2,7 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ClipboardList, RotateCcw, SendHorizontal, X } from "lucide-react";
+import { ClipboardList, MessagesSquare, RotateCcw, SendHorizontal, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
@@ -149,14 +149,16 @@ export function ChatWidget({ open, pendingPrompt, promptKey, onOpenChange, onEnr
             exit={{ opacity: 0, y: 24, scale: 0.95 }}
             transition={{ type: "spring", stiffness: 380, damping: 30 }}
             style={{ transformOrigin: "bottom right" }}
-            className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-cream shadow-lift sm:inset-auto sm:right-6 sm:bottom-28 sm:h-[min(640px,calc(100dvh-9rem))] sm:w-[400px] sm:rounded-[28px] sm:ring-1 sm:ring-ink/10"
+            className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-cream shadow-lift sm:inset-auto sm:right-6 sm:bottom-28 sm:h-[min(640px,calc(100dvh-9rem))] sm:w-[400px] sm:rounded-3xl sm:ring-1 sm:ring-ink/10"
           >
             <div className="flex items-center gap-3 bg-teal-700 px-5 py-4 text-white">
-              <Mascot className="size-11 shrink-0 rounded-2xl bg-white/15 p-1" />
+              <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white/15">
+                <MessagesSquare className="size-6" aria-hidden />
+              </span>
               <div className="min-w-0 flex-1">
                 <h2 className="font-display text-lg leading-tight font-black">{t("title")}</h2>
                 <p className="flex items-center gap-1.5 text-sm text-white">
-                  <span className="size-2 rounded-full bg-[#7CFFB2]" />
+                  <span className="size-2 rounded-full bg-sun" />
                   {t("status")}
                 </p>
               </div>
@@ -267,15 +269,13 @@ export function ChatWidget({ open, pendingPrompt, promptKey, onOpenChange, onEnr
         aria-expanded={open}
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
-        whileHover={{ scale: 1.06 }}
-        whileTap={{ scale: 0.92 }}
-        transition={{ type: "spring", stiffness: 400, damping: 20, delay: 0.6 }}
+                whileTap={{ scale: 0.92 }}
+        transition={{ duration: 0.25, delay: 0.4 }}
         className={cn(
-          "fixed right-5 bottom-5 z-50 grid size-[68px] cursor-pointer place-items-center rounded-[24px] bg-teal-700 text-white shadow-lift sm:right-6 sm:bottom-6",
+          "fixed right-4 bottom-3 z-50 grid size-14 cursor-pointer place-items-center rounded-2xl bg-teal-700 text-white shadow-lift ring-1 ring-white/40 sm:right-6 sm:bottom-6 sm:size-16",
           open && "max-sm:hidden",
         )}
       >
-        {!open && <span className="absolute inset-0 animate-ping rounded-[24px] bg-teal/40 [animation-duration:2.5s]" />}
         <AnimatePresence mode="wait" initial={false}>
           {open ? (
             <motion.span key="x" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ opacity: 0 }}>
@@ -283,7 +283,7 @@ export function ChatWidget({ open, pendingPrompt, promptKey, onOpenChange, onEnr
             </motion.span>
           ) : (
             <motion.span key="m" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ opacity: 0 }}>
-              <Mascot className="relative size-12" />
+              <MessagesSquare className="size-7" aria-hidden />
             </motion.span>
           )}
         </AnimatePresence>
@@ -348,23 +348,5 @@ function FormattedText({ text }: { text: string }) {
         );
       })}
     </>
-  );
-}
-
-/** Quyoshcha — maslahatchi avatari */
-function Mascot({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 48 48" className={className} aria-hidden>
-      <circle cx="24" cy="24" r="20" fill="#FF9F1C" />
-      <circle cx="24" cy="25" r="14" fill="#FFC15E" />
-      <circle cx="19" cy="23" r="2.2" fill="#1E293B" />
-      <circle cx="29" cy="23" r="2.2" fill="#1E293B" />
-      <circle cx="19.7" cy="22.3" r=".7" fill="#fff" />
-      <circle cx="29.7" cy="22.3" r=".7" fill="#fff" />
-      <path d="M18.5 28.5c3 3.5 8 3.5 11 0" stroke="#1E293B" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-      <circle cx="15.5" cy="27.5" r="2" fill="#FF6B8B" opacity=".6" />
-      <circle cx="32.5" cy="27.5" r="2" fill="#FF6B8B" opacity=".6" />
-      <path d="M24 2v5M24 41v5" stroke="#FFD58A" strokeWidth="3" strokeLinecap="round" />
-    </svg>
   );
 }

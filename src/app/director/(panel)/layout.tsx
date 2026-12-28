@@ -9,7 +9,7 @@ export default async function DirectorPanelLayout({ children }: LayoutProps<"/di
   const director = await requireDirector();
   const alerts = await getAlerts();
   return (
-    <AdminShell area="director" admin={{ label: director.label, role: director.role }} newLeads={alerts.total}>
+    <AdminShell area="director" admin={{ id: director.id, label: director.label, role: director.role }} newLeads={alerts.total}>
       {children}
     </AdminShell>
   );

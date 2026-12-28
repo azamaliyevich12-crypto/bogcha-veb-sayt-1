@@ -29,11 +29,11 @@ export function Testimonials({ items }: { items: SiteData["testimonials"] }) {
   return (
     <section className="section-y bg-white" aria-roledescription="carousel">
       <div className="container-x">
-        <SectionHeading eyebrow={t("eyebrow")} title={t("title")} />
+        <SectionHeading title={t("title")} />
 
-        <Reveal className="mx-auto mt-12 max-w-3xl">
+        <Reveal className="mt-10 max-w-3xl">
           <div
-            className="relative rounded-[32px] bg-cream p-8 ring-1 ring-ink/5 sm:p-12"
+            className="relative rounded-3xl bg-cream p-8 ring-1 ring-ink/5 sm:p-12"
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
             onFocus={() => setPaused(true)}

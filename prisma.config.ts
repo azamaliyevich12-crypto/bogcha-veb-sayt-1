@@ -8,6 +8,7 @@ export default defineConfig({
     seed: "tsx prisma/seed.ts",
   },
   datasource: {
-    url: process.env["DATABASE_URL"],
+    // Migratsiyalar pooler orqali emas, to'g'ridan-to'g'ri ulanishni talab qiladi (Vercel'dagi Neon ikkalasini ham beradi)
+    url: process.env["DATABASE_URL_UNPOOLED"] || process.env["DATABASE_URL"],
   },
 });

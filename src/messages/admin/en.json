@@ -75,7 +75,7 @@
     "submitting": "Checking...",
     "invalid": "The access code is incorrect or inactive",
     "locked": "Too many attempts. Try again in {seconds} seconds.",
-    "format": "At least 6 characters: Latin letters and digits only",
+    "format": "At least 4 characters: Latin letters and digits only",
     "remember": "You stay logged in until you press “Log out”."
   },
   "nav": {
@@ -597,6 +597,53 @@
       "pdf": "PDF / print",
       "enrolledList": "Children enrolled ({count})",
       "groupsNow": "Current state"
+    }
+  },
+  "guide": {
+    "step": "Step {current} of {total}",
+    "next": "Next",
+    "back": "Back",
+    "done": "Got it",
+    "close": "Close the guide",
+    "admin": {
+      "leads": {
+        "title": "Check new applications",
+        "text": "“Applications & calls” holds every application from the website, the AI chat and the Telegram bot. The yellow badge in the menu shows how many are new."
+      },
+      "result": {
+        "title": "Call and record the result",
+        "text": "Press “Call” on an application. After the call, press “Record the result” and set the status: tour, enrolled or no answer."
+      },
+      "info": {
+        "title": "Keep the information up to date",
+        "text": "You can change fees, groups, the schedule, the menu and the phone number yourself. Once saved, the website, the AI and the bot are updated too."
+      },
+      "ai": {
+        "title": "Teach the AI",
+        "text": "Add questions and answers to “AI knowledge” and the AI will use them. See what parents ask in “AI chats”."
+      }
+    },
+    "director": {
+      "dashboard": {
+        "title": "Everything on one page",
+        "text": "The “Executive dashboard” shows applications, enrolled children and expected income. Choose a period at the top: today, week, month or year."
+      },
+      "staff": {
+        "title": "Follow your staff’s work",
+        "text": "“Staff ranking” shows how many calls each person made and how many children they enrolled. Press a name for details."
+      },
+      "ai": {
+        "title": "Ask the AI copilot",
+        "text": "In “AI analytics”, ask in your own language, for example: “Which admin performed best this month?” The AI answers with figures from the database."
+      },
+      "finance": {
+        "title": "Finance and reports",
+        "text": "“Groups & finance” shows free spots and income. You can download the “Monthly report” as Excel or PDF."
+      },
+      "codes": {
+        "title": "Give your staff codes",
+        "text": "In “Access codes”, create a separate code for each person. If someone leaves, block their code with one click."
+      }
     }
   }
 }

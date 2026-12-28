@@ -5,8 +5,9 @@ import type { GroupView } from "@/lib/data";
 import { EnrollmentModal } from "./enrollment-modal";
 import { ChatWidget } from "./chat-widget";
 import { SCROLL_KEY } from "./language-switcher";
+import { SiteGuide } from "./site-guide";
 
-type EnrollmentOptions = { type?: "ENROLLMENT" | "TOUR"; groupId?: string };
+type EnrollmentOptions = { type?: "ENROLLMENT" | "TOUR"; groupId?: string; notes?: string };
 
 type UiContextValue = {
   openEnrollment: (options?: EnrollmentOptions) => void;
@@ -51,6 +52,7 @@ export function UiProvider({ groups, children }: { groups: GroupView[]; children
         open={enrollment !== null}
         initialType={enrollment?.type}
         initialGroupId={enrollment?.groupId}
+        initialNotes={enrollment?.notes}
         groups={groups}
         onClose={() => setEnrollment(null)}
       />
@@ -61,6 +63,7 @@ export function UiProvider({ groups, children }: { groups: GroupView[]; children
         onOpenChange={(open) => setChat((c) => ({ ...c, open, prompt: open ? c.prompt : undefined }))}
         onEnroll={() => openEnrollment()}
       />
+      <SiteGuide />
     </UiContext.Provider>
   );
 }

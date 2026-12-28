@@ -5,8 +5,11 @@ import { routing } from "@/i18n/routing";
 import { getSiteData } from "@/lib/data";
 import { UiProvider } from "@/components/ui-provider";
 import { Navbar } from "@/components/navbar";
+import { OfferBar } from "@/components/offer-bar";
+import { MobileCta } from "@/components/mobile-cta";
 import { Hero } from "@/components/sections/hero";
 import { Features } from "@/components/sections/features";
+import { TourBand } from "@/components/sections/tour-band";
 import { Programs } from "@/components/sections/programs";
 import { ScheduleMenu } from "@/components/sections/schedule-menu";
 import { Pricing } from "@/components/sections/pricing";
@@ -27,19 +30,22 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   return (
     <UiProvider groups={data.groups}>
       <StructuredData data={data} locale={locale} />
+      <OfferBar groups={data.groups} />
       <Navbar name={data.settings.name} />
       <main id="main" tabIndex={-1} className="outline-none">
-        <Hero />
+        <Hero schedule={data.schedule} groups={data.groups} />
         <Features about={data.settings.about} description={data.settings.description} />
+        <TourBand />
         <Programs groups={data.groups} />
         <ScheduleMenu schedule={data.schedule} menu={data.menu} />
         <Pricing groups={data.groups} />
         <Gallery items={data.gallery} />
         <Testimonials items={data.testimonials} />
         <Faq items={data.faq} />
-        <CtaBanner />
+        <CtaBanner phone={data.settings.phonePrimary} />
       </main>
       <Footer settings={data.settings} />
+      <MobileCta phone={data.settings.phonePrimary} />
     </UiProvider>
   );
 }

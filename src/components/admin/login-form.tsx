@@ -8,7 +8,7 @@ import { Logo } from "@/components/ui/logo";
 import { LocaleSwitch } from "./locale-switch";
 import { Btn } from "./ui";
 
-const CODE_REGEX = /^[a-zA-Z0-9]{6,}$/;
+const CODE_REGEX = /^[a-zA-Z0-9]{4,}$/;
 
 /** `area="director"` — boshliq paneli: faqat SUPER_ADMIN kodi qabul qilinadi (boshliq PRD 2) */
 export function LoginForm({ area = "admin" }: { area?: "admin" | "director" }) {

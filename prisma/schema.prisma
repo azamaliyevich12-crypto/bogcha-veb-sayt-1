@@ -120,6 +120,14 @@ model AdminAccessCode {
   leads      Lead[]
 }
 
+/// Panelga kirishdagi xato urinishlar (IP manzilning o'zi emas, xeshi; 1 kundan eski yozuvlar o'chiriladi)
+model LoginAttempt {
+  key         String    @id
+  count       Int
+  lockedUntil DateTime? @db.Timestamptz(3)
+  updatedAt   DateTime  @db.Timestamptz(3)
+}
+
 /// Admin panel jurnali: kim qaysi arizaga qo'ng'iroq qildi, kim qaysi ma'lumotni o'zgartirdi
 model AdminActivity {
   id         String           @id @default(cuid())

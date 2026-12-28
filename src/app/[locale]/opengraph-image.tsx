@@ -9,17 +9,17 @@ export const alt = "SmartKids";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const fontDir = join(process.cwd(), "node_modules/@fontsource/nunito/files");
+const fontDir = join(process.cwd(), "node_modules/@fontsource/onest/files");
 // Satori bir xil nomli shriftlardan faqat birini oladi — har bir alifbo uchun alohida nom beramiz
-const SUBSETS = { latin: "Nunito", "latin-ext": "NunitoExt", cyrillic: "NunitoCyr" } as const;
+const SUBSETS = { latin: "Onest", "latin-ext": "OnestExt", cyrillic: "OnestCyr" } as const;
 const FONT_FAMILY = Object.values(SUBSETS).join(", ");
 
 const loadFonts = () =>
   Promise.all(
     (Object.keys(SUBSETS) as (keyof typeof SUBSETS)[]).flatMap((subset) =>
-      ([800, 900] as const).map(async (weight) => ({
+      ([500, 700] as const).map(async (weight) => ({
         name: SUBSETS[subset],
-        data: await readFile(join(fontDir, `nunito-${subset}-${weight}-normal.woff`)),
+        data: await readFile(join(fontDir, `onest-${subset}-${weight}-normal.woff`)),
         weight,
         style: "normal" as const,
       })),
@@ -32,7 +32,7 @@ export default async function OpengraphImage({ params }: { params: Promise<{ loc
   const locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale;
   const t = await getTranslations({ locale, namespace: "hero" });
 
-  const badges = [t("trustCctv"), t("trustFood"), t("trustEnglish")];
+  const facts = [t("trustCctv"), t("trustFood"), t("trustEnglish")];
 
   return new ImageResponse(
     (
@@ -41,97 +41,50 @@ export default async function OpengraphImage({ params }: { params: Promise<{ loc
           width: "100%",
           height: "100%",
           display: "flex",
-          background: "linear-gradient(135deg, #FFF4E3 0%, #FFFDF9 55%, #D5F5F2 100%)",
+          flexDirection: "column",
+          background: "#0F5C5A",
+          color: "white",
           fontFamily: FONT_FAMILY,
-          padding: 64,
-          position: "relative",
+          padding: 72,
         }}
       >
-        <div style={{ display: "flex", flexDirection: "column", width: 720, height: "100%" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <div style={{ width: 64, height: 64, borderRadius: 64, background: "#FF9F1C", display: "flex" }} />
-            <div style={{ display: "flex", fontSize: 44, fontWeight: 900, color: "#1E293B" }}>
-              Smart<span style={{ color: "#13877D" }}>Kids</span>
-            </div>
-          </div>
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              marginTop: 40,
-              fontSize: 54,
-              lineHeight: 1.12,
-              fontWeight: 900,
-              color: "#1E293B",
-            }}
-          >
-            <div style={{ display: "flex" }}>{t("titleStart")}</div>
-            <div style={{ display: "flex", color: "#F08800" }}>{t("titleHighlight")}</div>
-            <div style={{ display: "flex" }}>{t("titleEnd")}</div>
-          </div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: "auto", width: 700 }}>
-            {badges.map((b) => (
-              <div
-                key={b}
-                style={{
-                  display: "flex",
-                  background: "white",
-                  borderRadius: 999,
-                  padding: "10px 22px",
-                  fontSize: 24,
-                  fontWeight: 800,
-                  color: "#1E293B",
-                  boxShadow: "0 8px 24px rgba(30,41,59,0.12)",
-                }}
-              >
-                {b}
-              </div>
-            ))}
+        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+          <svg viewBox="0 0 48 48" width="64" height="64">
+            <rect width="48" height="48" rx="11" fill="#10292D" />
+            <path d="M14 31a10 10 0 0 1 20 0Z" fill="#F2A93B" />
+            <path
+              d="M24 11v5M11.5 17.5l3.6 3.4M36.5 17.5l-3.6 3.4M9 36.5h30"
+              stroke="#F2A93B"
+              strokeWidth="3"
+              strokeLinecap="round"
+              fill="none"
+            />
+          </svg>
+          <div style={{ display: "flex", fontSize: 44, fontWeight: 700 }}>
+            Smart<span style={{ color: "#F2A93B" }}>Kids</span>
           </div>
         </div>
+        <div style={{ display: "flex", flexDirection: "column", marginTop: 56, fontSize: 70, lineHeight: 1.12, fontWeight: 700 }}>
+          <div style={{ display: "flex" }}>{t("titleStart")}</div>
+          <div style={{ display: "flex", color: "#F2A93B" }}>{t("titleEnd")}</div>
+        </div>
+        <div style={{ display: "flex", marginTop: 28, fontSize: 32, fontWeight: 500 }}>{t("badge")}</div>
         <div
           style={{
-            position: "absolute",
-            right: 56,
-            top: 150,
-            width: 340,
-            height: 340,
-            borderRadius: 340,
-            background: "#FF9F1C",
             display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
+            gap: 44,
+            marginTop: "auto",
+            paddingTop: 28,
+            borderTop: "2px solid rgba(255,255,255,0.25)",
+            fontSize: 27,
+            fontWeight: 500,
           }}
         >
-          <div
-            style={{
-              width: 224,
-              height: 224,
-              borderRadius: 224,
-              background: "#FFC15E",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 26,
-            }}
-          >
-            <div style={{ display: "flex", gap: 70 }}>
-              <div style={{ width: 28, height: 28, borderRadius: 28, background: "#1E293B" }} />
-              <div style={{ width: 28, height: 28, borderRadius: 28, background: "#1E293B" }} />
+          {facts.map((fact) => (
+            <div key={fact} style={{ display: "flex" }}>
+              {fact}
             </div>
-            <div
-              style={{
-                width: 110,
-                height: 55,
-                borderBottomLeftRadius: 110,
-                borderBottomRightRadius: 110,
-                border: "12px solid #1E293B",
-                borderTop: "none",
-                display: "flex",
-              }}
-            />
-          </div>
+          ))}
         </div>
       </div>
     ),

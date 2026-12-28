@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { MessageCircleHeart, Plus } from "lucide-react";
+import { MessagesSquare, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { SiteData } from "@/lib/data";
 import { cn } from "@/lib/utils";
@@ -17,29 +17,24 @@ export function Faq({ items }: { items: SiteData["faq"] }) {
   const [open, setOpen] = useState<string | null>(items[0]?.id ?? null);
 
   return (
-    <section className="section-y">
+    <section className="section-y bg-cream">
       <div className="container-x grid gap-12 lg:grid-cols-[1fr_1.4fr]">
         <div>
-          <SectionHeading eyebrow={t("eyebrow")} title={t("title")} subtitle={t("subtitle")} align="left" />
+          <SectionHeading title={t("title")} subtitle={t("subtitle")} />
           <Reveal className="mt-8">
             <Button variant="teal" onClick={() => openChat()}>
-              <MessageCircleHeart className="size-5" />
+              <MessagesSquare className="size-5" />
               {t("askAi")}
             </Button>
           </Reveal>
         </div>
 
-        <div className="space-y-3">
+        <div className="border-b border-ink/15">
           {items.map((item, i) => {
             const expanded = open === item.id;
             return (
               <Reveal key={item.id} delay={i * 0.04}>
-                <div
-                  className={cn(
-                    "rounded-[var(--radius-card)] bg-white ring-1 ring-ink/5 transition-shadow",
-                    expanded && "shadow-soft",
-                  )}
-                >
+                <div className="border-t border-ink/15">
                   <h3>
                     <button
                       type="button"
@@ -47,16 +42,16 @@ export function Faq({ items }: { items: SiteData["faq"] }) {
                       aria-expanded={expanded}
                       aria-controls={`faq-a-${item.id}`}
                       onClick={() => setOpen(expanded ? null : item.id)}
-                      className="flex w-full cursor-pointer items-center justify-between gap-4 p-5 text-left font-display text-lg font-extrabold sm:p-6"
+                      className="flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-left font-display text-lg font-extrabold hover:text-teal-700"
                     >
                       {item.question}
                       <span
                         className={cn(
-                          "grid size-9 shrink-0 place-items-center rounded-full transition-all duration-300",
-                          expanded ? "rotate-45 bg-sun text-ink" : "bg-sun-100 text-sun-700",
+                          "shrink-0 text-teal-700 transition-transform duration-200",
+                          expanded && "rotate-45",
                         )}
                       >
-                        <Plus className="size-5" strokeWidth={3} />
+                        <Plus className="size-5" aria-hidden />
                       </span>
                     </button>
                   </h3>
@@ -72,7 +67,7 @@ export function Faq({ items }: { items: SiteData["faq"] }) {
                         transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                         className="overflow-hidden"
                       >
-                        <p className="px-5 pb-6 leading-relaxed text-muted sm:px-6">{item.answer}</p>
+                        <p className="max-w-2xl pb-6 leading-relaxed text-muted">{item.answer}</p>
                       </motion.div>
                     )}
                   </AnimatePresence>

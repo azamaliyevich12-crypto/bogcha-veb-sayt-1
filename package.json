@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "vercel-build": "prisma migrate deploy && next build",
     "start": "next start",
     "lint": "eslint",
     "postinstall": "prisma generate",
@@ -18,11 +19,17 @@
     "admin:code": "tsx scripts/admin-code.ts",
     "bot:dev": "tsx watch --conditions=react-server --env-file-if-exists=.env src/bot/index.ts",
     "bot:start": "tsx --conditions=react-server --env-file-if-exists=.env src/bot/index.ts",
-    "bot:webhook": "tsx --conditions=react-server --env-file-if-exists=.env src/bot/webhook-cli.ts"
+    "bot:webhook": "tsx --conditions=react-server --env-file-if-exists=.env src/bot/webhook-cli.ts",
+    "chat-id": "node scripts/chat-id.mjs",
+    "vercel:env": "node scripts/vercel-env.mjs",
+    "vercel:admin-code": "vercel env run -e production -- sh scripts/vercel-admin-code.sh"
+  },
+  "engines": {
+    "node": "24.x"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.141",
-    "@fontsource/nunito": "^5.3.1",
+    "@fontsource/onest": "^5.3.2",
     "@grammyjs/runner": "^2.0.3",
     "@hookform/resolvers": "^7.0.21",
     "@prisma/adapter-pg": "^7.10.1",

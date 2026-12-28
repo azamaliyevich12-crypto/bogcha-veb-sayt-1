@@ -1,7 +1,9 @@
 import { createHmac, randomInt } from "node:crypto";
 
-/** PRD 2.1: kamida 6 ta belgi, faqat lotin harflari va raqamlar */
-export const ACCESS_CODE_REGEX = /^[a-zA-Z0-9]{6,}$/;
+/** Kirishda kamida 4 ta belgi: boshliq so'roviga ko'ra terminalda qisqa kod ham yaratish mumkin */
+export const ACCESS_CODE_REGEX = /^[a-zA-Z0-9]{4,}$/;
+/** PRD 2.1: boshliq panelidan xodimlarga beriladigan yangi kodlar — kamida 6 ta lotin harfi yoki raqam */
+export const NEW_ACCESS_CODE_REGEX = /^[a-zA-Z0-9]{6,}$/;
 
 export const isValidAccessCodeFormat = (code: string) => ACCESS_CODE_REGEX.test(code);
 

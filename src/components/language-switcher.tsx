@@ -33,7 +33,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
     <div
       role="group"
       aria-label={t("language")}
-      className={cn("relative flex rounded-full bg-ink/5 p-1", pending && "opacity-70", className)}
+      className={cn("relative flex rounded-lg bg-ink/5 p-1", pending && "opacity-70", className)}
     >
       {routing.locales.map((l) => (
         <button
@@ -44,14 +44,14 @@ export function LanguageSwitcher({ className }: { className?: string }) {
           title={names[l]}
           lang={l}
           className={cn(
-            "relative z-10 h-8 w-11 cursor-pointer rounded-full font-display text-sm font-extrabold transition-colors",
+            "relative z-10 h-8 w-11 cursor-pointer rounded-md font-display text-sm font-extrabold transition-colors",
             l === locale ? "text-ink" : "text-muted hover:text-ink",
           )}
         >
           {l === locale && (
             <motion.span
               layoutId="lang-pill"
-              className="absolute inset-0 -z-10 rounded-full bg-white shadow-soft"
+              className="absolute inset-0 -z-10 rounded-md bg-white shadow-soft"
               transition={{ type: "spring", stiffness: 500, damping: 35 }}
             />
           )}

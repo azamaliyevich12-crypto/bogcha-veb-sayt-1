@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ACCESS_CODE_REGEX } from "@/lib/admin/codes";
+import { NEW_ACCESS_CODE_REGEX } from "@/lib/admin/codes";
 
 const label = z.string().trim().min(2, "min").max(60, "tooLong");
 const position = z
@@ -14,7 +14,7 @@ const code = z
   .trim()
   .optional()
   .transform((v) => v || undefined)
-  .refine((v) => v === undefined || ACCESS_CODE_REGEX.test(v), "codeFormat");
+  .refine((v) => v === undefined || NEW_ACCESS_CODE_REGEX.test(v), "codeFormat");
 
 /** Yangi admin (boshliq PRD 3.2): ismi, lavozimi, kirish kodi (kamida 6 ta harf/raqam) */
 export const codeCreateSchema = z.object({

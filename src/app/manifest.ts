@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "1.5–7 yoşli bolalar uçun zamonaviy boǵça",
     start_url: "/",
     display: "standalone",
-    background_color: "#FFFDF9",
+    background_color: "#F4F7F6",
     theme_color: THEME_COLOR,
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },

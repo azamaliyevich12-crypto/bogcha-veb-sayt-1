@@ -13,6 +13,17 @@ vi.mock("next/headers", () => ({
   }),
 }));
 
+// Kirish cheklovining o'zi haqiqiy baza bilan tests/unit/admin-login-guard.test.ts da tekshiriladi
+const attempts = new Map<string, number>();
+vi.mock("@/lib/admin/login-guard", () => ({
+  takeAttempt: async (ip: string) => {
+    const count = (attempts.get(ip) ?? 0) + 1;
+    attempts.set(ip, count);
+    return { allowed: count <= 5, retryAfter: count >= 5 ? 60 : 0 };
+  },
+  resetAttempts: async (ip: string) => void attempts.delete(ip),
+}));
+
 const findFirst = vi.fn();
 const update = vi.fn();
 const activity = vi.fn();
@@ -84,6 +95,16 @@ describe("admin kirish", () => {
     const blocked = await login(req("Menejer2026", "10.9.9.9"));
     expect(blocked.status).toBe(429);
     expect(await blocked.json()).toMatchObject({ error: "locked", retryAfter: 60 });
+    // Blok paytida kod bazadan umuman tekshirilmaydi
+    expect(findFirst).toHaveBeenCalledTimes(5);
+  });
+
+  it("to'g'ri kod xato urinishlar hisobini tozalaydi", async () => {
+    findFirst.mockResolvedValue(null);
+    for (let i = 0; i < 4; i++) await login(req("Notogri123", "10.8.8.8"));
+    findFirst.mockResolvedValue(admin);
+    expect((await login(req("Menejer2026", "10.8.8.8"))).status).toBe(200);
+    expect(attempts.has("10.8.8.8")).toBe(false);
   });
 
   it("sessiya: o'chirilgan kod bilan kirib bo'lmaydi, soxta token rad etiladi", async () => {

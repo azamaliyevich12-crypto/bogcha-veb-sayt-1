@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Controller, useForm, useWatch, type FieldError } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CalendarCheck, CheckCircle2, GraduationCap, Loader2, Sparkles, X } from "lucide-react";
+import { CalendarCheck, CheckCircle2, GraduationCap, Loader2, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { GroupView } from "@/lib/data";
 import { ageInMonths, suggestGroup } from "@/lib/age";
@@ -17,13 +17,15 @@ type Props = {
   open: boolean;
   initialType?: "ENROLLMENT" | "TOUR";
   initialGroupId?: string;
+  /** Masalan, saytda tanlangan chegirma — menejer arizada ko'radi */
+  initialNotes?: string;
   groups: GroupView[];
   onClose: () => void;
 };
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
-export function EnrollmentModal({ open, initialType = "ENROLLMENT", initialGroupId, groups, onClose }: Props) {
+export function EnrollmentModal({ open, initialType = "ENROLLMENT", initialGroupId, initialNotes, groups, onClose }: Props) {
   const t = useTranslations("form");
   const tc = useTranslations("common");
   const locale = useLocale();
@@ -53,7 +55,7 @@ export function EnrollmentModal({ open, initialType = "ENROLLMENT", initialGroup
       telegramUsername: "",
       childBirthDate: "",
       groupId: initialGroupId ?? "",
-      notes: "",
+      notes: initialNotes ?? "",
     },
   });
 
@@ -147,7 +149,7 @@ export function EnrollmentModal({ open, initialType = "ENROLLMENT", initialGroup
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 40, opacity: 0, scale: 0.97 }}
             transition={{ type: "spring", stiffness: 380, damping: 32 }}
-            className="relative max-h-[94dvh] w-full max-w-xl overflow-y-auto rounded-t-[32px] bg-cream shadow-lift sm:rounded-[32px]"
+            className="relative max-h-[94dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-cream shadow-lift sm:rounded-3xl"
           >
             <button
               type="button"
@@ -162,21 +164,16 @@ export function EnrollmentModal({ open, initialType = "ENROLLMENT", initialGroup
               <Success ticket={ticket} onClose={onClose} titleId={titleId} />
             ) : (
               <form onSubmit={handleSubmit(onSubmit)} noValidate className="p-6 sm:p-9">
-                <div className="flex items-center gap-3 pr-10">
-                  <span className="grid size-12 place-items-center rounded-2xl bg-sun-100 text-sun-700">
-                    <Sparkles className="size-6" />
-                  </span>
-                  <div>
-                    <h2 id={titleId} className="text-2xl font-black">
-                      {t("title")}
-                    </h2>
-                    <p className="text-sm text-muted">{t("subtitle")}</p>
-                  </div>
+                <div className="pr-10">
+                  <h2 id={titleId} className="text-2xl font-black">
+                    {t("title")}
+                  </h2>
+                  <p className="mt-1 text-sm text-muted">{t("subtitle")}</p>
                 </div>
 
                 <fieldset className="mt-6">
                   <legend className="sr-only">{t("typeLabel")}</legend>
-                  <div className="grid grid-cols-2 gap-2 rounded-[20px] bg-white p-1.5 ring-1 ring-ink/5">
+                  <div className="grid grid-cols-2 gap-2 rounded-2xl bg-white p-1.5 ring-1 ring-ink/5">
                     {(
                       [
                         ["ENROLLMENT", t("typeEnrollment"), GraduationCap],
@@ -219,10 +216,10 @@ export function EnrollmentModal({ open, initialType = "ENROLLMENT", initialGroup
                     <div className="grid grid-cols-2 gap-3">
                       {(
                         [
-                          ["BOY", t("genderBoy"), "👦"],
-                          ["GIRL", t("genderGirl"), "👧"],
+                          ["BOY", t("genderBoy")],
+                          ["GIRL", t("genderGirl")],
                         ] as const
-                      ).map(([value, label, emoji]) => (
+                      ).map(([value, label]) => (
                         <label
                           key={value}
                           className={cn(
@@ -231,7 +228,6 @@ export function EnrollmentModal({ open, initialType = "ENROLLMENT", initialGroup
                           )}
                         >
                           <input type="radio" value={value} {...register("childGender")} className="sr-only" />
-                          <span aria-hidden>{emoji}</span>
                           {label}
                         </label>
                       ))}

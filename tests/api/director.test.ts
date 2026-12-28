@@ -18,6 +18,10 @@ const db = {
   count: vi.fn(),
   create: vi.fn(),
 };
+vi.mock("@/lib/admin/login-guard", () => ({
+  takeAttempt: async () => ({ allowed: true, retryAfter: 0 }),
+  resetAttempts: async () => {},
+}));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     adminAccessCode: {

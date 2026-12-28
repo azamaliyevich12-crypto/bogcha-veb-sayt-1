@@ -1,34 +1,40 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #fffdf9;
-  --color-cream-200: #fff4e3;
-  --color-sun: #ff9f1c;
-  --color-sun-600: #f08800;
-  --color-sun-100: #ffecd1;
+  --color-cream: #f4f7f6;
+  --color-cream-200: #e8eeec;
+  --color-sun: #f2a93b;
+  --color-sun-600: #e2972a;
+  --color-sun-100: #fbefd9;
   /* Matn uchun to'q variantlar (WCAG AA, 4.5:1) */
-  --color-sun-700: #a84f00;
-  --color-teal: #2ec4b6;
-  --color-teal-700: #0e6f66;
-  --color-teal-100: #d5f5f2;
+  --color-sun-700: #8a5200;
+  --color-teal: #3a9d94;
+  --color-teal-700: #0f5c5a;
+  --color-teal-100: #dfecea;
   --color-sky: #4ea8de;
   --color-sky-100: #dcefff;
   --color-sky-700: #1a6a9e;
   --color-berry: #ff6b8b;
   --color-berry-100: #ffe1e8;
   --color-berry-700: #b4234a;
-  --color-ink: #1e293b;
-  --color-muted: #556377;
+  --color-ink: #10292d;
+  --color-muted: #4f6266;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  /* Nunito'da "ǵ/Ǵ" yo'q — bunday harflar uchun Inter zaxira shrift bo'ladi */
-  --font-display: var(--font-nunito), var(--font-inter), ui-rounded, system-ui, sans-serif;
+  /* Onest'da "ǵ/Ǵ" yo'q — bunday harflar uchun unga yaqin Inter zaxira shrift bo'ladi */
+  --font-display: var(--font-onest), var(--font-inter), system-ui, sans-serif;
+  /* Sarlavhalar sokinroq: eng qalin yozuv 700 */
+  --font-weight-extrabold: 600;
+  --font-weight-black: 700;
 
-  --radius-card: 24px;
-  --radius-btn: 20px;
+  --radius-card: 14px;
+  --radius-btn: 10px;
+  --radius-xl: 8px;
+  --radius-2xl: 10px;
+  --radius-3xl: 16px;
 
-  --shadow-soft: 0 10px 30px -12px rgb(30 41 59 / 0.18);
-  --shadow-lift: 0 24px 50px -20px rgb(30 41 59 / 0.28);
+  --shadow-soft: 0 1px 2px rgb(16 41 45 / 0.06), 0 6px 18px -10px rgb(16 41 45 / 0.16);
+  --shadow-lift: 0 24px 48px -24px rgb(16 41 45 / 0.35);
 }
 
 @layer base {
@@ -50,6 +56,10 @@
   h4 {
     @apply font-display;
     text-wrap: balance;
+  }
+  h1,
+  h2 {
+    letter-spacing: -0.02em;
   }
   ::selection {
     @apply bg-sun-100 text-ink;
